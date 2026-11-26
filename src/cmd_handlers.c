@@ -360,25 +360,21 @@ static int chgperm_cmd(const cmd_info_t *cmd_info);
 static int copyin_cmd(const cmd_info_t *cmd_info);
 static int copyout_cmd(const cmd_info_t *cmd_info);
 static int debugshow_cmd(const cmd_info_t *cmd_info);
-static int DELETE_cmd(const cmd_info_t *cmd_info);
 static int explore_cmd(const cmd_info_t *cmd_info);
 static int global_cmd(const cmd_info_t *cmd_info);
 static int movein_cmd(const cmd_info_t *cmd_info);
 static int moveout_cmd(const cmd_info_t *cmd_info);
 static int print_cmd(const cmd_info_t *cmd_info);
 static int putlink_cmd(const cmd_info_t *cmd_info);
-static int PWD_cmd(const cmd_info_t *cmd_info);
 static int ratings_cmd(const cmd_info_t *cmd_info);
 static int switch_cmd(const cmd_info_t *cmd_info);
 static int symlink_cmd(const cmd_info_t *cmd_info);
 static int vglobal_cmd(const cmd_info_t *cmd_info);
 static int zip_cmd(const cmd_info_t *cmd_info);
-static int ZIP_cmd(const cmd_info_t *cmd_info);
 
 static int set_view_filter_cfg(view_t *view, const char filter[], const char fallback[], int invert);
 static int subcmd_exec(const char subcmd[], int keep_sel);
 static int global_handler(const cmd_info_t *cmd_info, int invert);
-static int zip_handler(int invert);
 
 extern void modview_enter(view_t *view, int explore);
 extern int  show_ratings_menu(view_t *view);
@@ -1070,10 +1066,6 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "copy files from current pane to other pane",
 	  .flags = HAS_BG_FLAG | HAS_SELECTION_SCOPE,
 	  .handler = &copyout_cmd,     .min_args = 0,   .max_args = 0, },
-	{ .name = "DELETE",            .abbr = "D",     .id = -1,
-	  .descr = "delete files permanently",
-	  .flags = HAS_RANGE | HAS_BG_FLAG | HAS_SELECTION_SCOPE,
-	  .handler = &DELETE_cmd,      .min_args = 0,   .max_args = 2, },
 	{ .name = "explore",           .abbr = "exp",   .id = -1,
 	  .descr = "explore/preview file in the same pane",
 	  .flags = 0,
@@ -1103,10 +1095,6 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "put symlink from copied file",
 	  .flags = 0,
 	  .handler = &putlink_cmd,     .min_args = 0,   .max_args = 0, },
-	{ .name = "PWD",               .abbr = "P",     .id = -1,
-	  .descr = "display current working directory",
-	  .flags = 0,
-	  .handler = &PWD_cmd,         .min_args = 0,   .max_args = 0, },
 	{ .name = "ratings",           .abbr = NULL,    .id = -1,
 	  .descr = "show star-ratings info menu",
 	  .flags = 0,
@@ -1123,10 +1111,6 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "filter the selected/unselected files",
 	  .flags = HAS_RANGE | HAS_SELECTION_SCOPE | HAS_EMARK,
 	  .handler = &zip_cmd,         .min_args = 0,   .max_args = 0, },
-	{ .name = "ZIP",               .abbr = "Z",     .id = -1,
-	  .descr = "filter the unselected files",
-	  .flags = 0,
-	  .handler = &ZIP_cmd,         .min_args = 0,   .max_args = 0, },
 	//add by sim1 ---------------------------------------------------
 
 	{ .name = "<USERCMD>",         .abbr = NULL,    .id = -1,
@@ -6394,16 +6378,9 @@ print_cmd(const cmd_info_t *cmd_info)
 	else
 	{
 		//like pwd_cmd()
-		ui_sb_msgf("PWD: %s", flist_get_dir(curr_view));
+		ui_sb_msgf("CWD: %s", flist_get_dir(curr_view));
 	}
 
-	return 1;
-}
-
-static int
-PWD_cmd(const cmd_info_t *cmd_info)
-{
-	ui_sb_msgf("PWD: %s", flist_get_dir(curr_view));
 	return 1;
 }
 
@@ -6421,18 +6398,6 @@ zip_cmd(const cmd_info_t *cmd_info)
 		return 0;
 	}
 
-	return zip_handler(cmd_info->emark);
-}
-
-static int
-ZIP_cmd(const cmd_info_t *cmd_info)
-{
-	return zip_handler(1);
-}
-
-static int
-zip_handler(int invert)
-{
 	int sels = curr_view->selected_files;
 	if (sels <= 0 || sels >= curr_view->list_rows)
 	{
@@ -6440,7 +6405,7 @@ zip_handler(int invert)
 		return 1;
 	}
 
-	if (invert)
+	if (cmd_info->emark)
 	{
 		flist_sel_invert(curr_view);
 	}
@@ -6540,32 +6505,6 @@ static int
 moveout_cmd(const cmd_info_t *cmd_info)
 {
 	return cpmv_cmd(cmd_info, 1, curr_view);
-}
-
-//delete permanently without trashing
-static int
-DELETE_cmd(const cmd_info_t *cmd_info)
-{
-	int reg = DEFAULT_REG_NAME;
-	int result;
-
-	result = get_reg_and_count(cmd_info, &reg);
-	if(result != 0)
-	{
-		return result;
-	}
-
-	flist_set_marking(curr_view, 0);
-	if(cmd_info->bg)
-	{
-		result = fops_delete_bg(curr_view, 0) != 0;
-	}
-	else
-	{
-		result = fops_delete(curr_view, reg, 0) != 0;
-	}
-
-	return result;
 }
 
 //the same as native normal cmd 'e'(explore)
