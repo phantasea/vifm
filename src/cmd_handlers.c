@@ -370,11 +370,11 @@ static int ratings_cmd(const cmd_info_t *cmd_info);
 static int switch_cmd(const cmd_info_t *cmd_info);
 static int symlink_cmd(const cmd_info_t *cmd_info);
 static int vglobal_cmd(const cmd_info_t *cmd_info);
-static int zip_cmd(const cmd_info_t *cmd_info);
+static int zipfold_cmd(const cmd_info_t *cmd_info);
 
 static int set_view_filter_cfg(view_t *view, const char filter[], const char fallback[], int invert);
-static int subcmd_exec(const char subcmd[], int keep_sel);
 static int global_handler(const cmd_info_t *cmd_info, int invert);
+static int subcmd_exec(const char subcmd[]);
 
 extern void modview_enter(view_t *view, int explore);
 extern int  show_ratings_menu(view_t *view);
@@ -1107,10 +1107,10 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "create or change symbolic link smartly",
 	  .flags = 0,
 	  .handler = &symlink_cmd,     .min_args = 0,   .max_args = 0, },
-	{ .name = "zip",               .abbr = "z",     .id = -1,
+	{ .name = "zipfold",           .abbr = "z",     .id = -1,
 	  .descr = "filter the selected/unselected files",
 	  .flags = HAS_RANGE | HAS_SELECTION_SCOPE | HAS_EMARK,
-	  .handler = &zip_cmd,         .min_args = 0,   .max_args = 0, },
+	  .handler = &zipfold_cmd,     .min_args = 0,   .max_args = 0, },
 	//add by sim1 ---------------------------------------------------
 
 	{ .name = "<USERCMD>",         .abbr = NULL,    .id = -1,
@@ -6288,8 +6288,6 @@ usercmd_cmd(const cmd_info_t *cmd_info)
 }
 
 //add by sim1 ++++++++++++++++++++++++++++++
-int g_subcmd = 0;
-
 static int
 global_cmd(const cmd_info_t *cmd_info)
 {
@@ -6305,10 +6303,15 @@ vglobal_cmd(const cmd_info_t *cmd_info)
 static int
 global_handler(const cmd_info_t *cmd_info, int invert)
 {
-	if (g_subcmd && (cmd_info->begin != NOT_DEF))
+	int select = 0;
+	if (curr_view->selected_files > 0)
 	{
-		cmds_drop_selection();
-		ui_sb_err("Range not allowed in g/v subcmd!");
+		select = 1;
+	}
+
+	if (select && (cmd_info->begin != NOT_DEF))
+	{
+		ui_sb_err("Range not allowed for g/v selmode!");
 		return 1;
 	}
 
@@ -6324,16 +6327,14 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		end = cmd_info->end;
 	}
 
-	int error = flist_sel_for_gcmd(curr_view, selpat, !g_subcmd, !invert, begin, end);
+	int error = flist_sel_for_gcmd(curr_view, selpat, !select, !invert, begin, end);
 	if (error) {
-		cmds_drop_selection();
 		return error;
 	}
 
 	int sels = curr_view->selected_files;
 	if (sels <= 0 || sels >= curr_view->list_rows)
 	{
-		cmds_drop_selection();
 		ui_sb_msgf("%s matched for cmd: %s",
 				sels <= 0 ? "None" : "All", curr_stats.last_cmdline_command);
 		return 1;
@@ -6348,23 +6349,18 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 				"%s%s", cmd_info->argv[i], (i < argc - 1) ? " " : "");
 		if (offset >= (int)sizeof(subcmd))
 		{
-			cmds_drop_selection();
 			ui_sb_err("subcmd is too long (>=64)!");
 			return 1;
 		}
 	}
 
-	return subcmd_exec(argc > 1 ? subcmd : "print", 1);
+	return subcmd_exec(argc > 1 ? subcmd : "print");
 }
 
 static int
-subcmd_exec(const char subcmd[], int keep_sel)
+subcmd_exec(const char subcmd[])
 {
-	g_subcmd = 1;
-	int error = cmds_exec(subcmd, curr_view, 0, keep_sel);
-	g_subcmd = 0;
-
-	return error;
+	return cmds_exec(subcmd, curr_view, 0, 0);
 }
 
 static int
@@ -6381,11 +6377,12 @@ print_cmd(const cmd_info_t *cmd_info)
 		ui_sb_msgf("CWD: %s", flist_get_dir(curr_view));
 	}
 
+	cmds_preserve_selection();
 	return 1;
 }
 
 static int
-zip_cmd(const cmd_info_t *cmd_info)
+zipfold_cmd(const cmd_info_t *cmd_info)
 {
 	if (cmd_info->begin != NOT_DEF)
 	{
