@@ -75,7 +75,7 @@ int marks_is_special(int index);
 int marks_is_older(struct view_t *view, char name, const time_t than);
 
 //add by sim1:
-int mark_is_set(struct view_t *view, char name);
+int is_set_in_fixed_marks(char mark);
 
 /* Sets user's mark interactively.  Returns non-zero if UI message was printed,
  * otherwise zero is returned. */

@@ -58,6 +58,10 @@ static int is_empty(const mark_t *mark);
 /* Marks that can't be explicitly set by the user. */
 #define SPECIAL_MARKS "<>'"
 
+//add by sim1:
+static char fixed_marks[64] = {0};
+static void set_next_fixed_mark(char mark);
+
 /* Data of regular marks. */
 static mark_t regular_marks[NUM_REGULAR_MARKS];
 
@@ -191,6 +195,12 @@ marks_set_user(view_t *view, char name, const char directory[],
 		return 1;
 	}
 
+	//add by sim1: store marks set in vifmrc
+	if(curr_stats.sourcing_state == SOURCING_PROCESSING)
+	{
+		set_next_fixed_mark(name);
+	}
+
 	set_mark(view, name, directory, file, time(NULL), 0);
 	return 0;
 }
@@ -316,12 +326,25 @@ marks_goto(view_t *view, char name)
 }
 
 //add by sim1: check if the mark is already set
-int
-mark_is_set(view_t *view, char name)
+static void
+set_next_fixed_mark(char mark)
 {
-	const mark_t *const mark = get_mark_by_name(view, name);
-	return is_mark_valid(mark);
+	for (int i = 0; i < sizeof(fixed_marks); i++)
+	{
+		if (fixed_marks[i] == '\0')
+		{
+			fixed_marks[i] = mark;
+			return;
+		}
+	}
 }
+
+int
+is_set_in_fixed_marks(char mark)
+{
+	return strchr(fixed_marks, mark) != NULL;
+}
+//add by sim1 *********************************
 
 /* Navigates the view to given mark if it's valid.  Returns new value for
  * save_msg flag. */

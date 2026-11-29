@@ -2201,9 +2201,9 @@ static void
 cmd_m(key_info_t key_info, keys_info_t *keys_info)
 {
 	//add by sim1:
-	if(mark_is_set(curr_view, key_info.multi))
+	if(is_set_in_fixed_marks(key_info.multi))
 	{
-		ui_sb_errf("Mark '%c' is already set!", key_info.multi);
+		ui_sb_errf("'%c' is set in VIFMRC!", key_info.multi);
 		curr_stats.save_msg = 1;
 		return;
 	}
