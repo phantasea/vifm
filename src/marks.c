@@ -331,6 +331,11 @@ set_next_fixed_mark(char mark)
 {
 	for (int i = 0; i < sizeof(fixed_marks); i++)
 	{
+		if (fixed_marks[i] == mark)
+		{
+			return;
+		}
+
 		if (fixed_marks[i] == '\0')
 		{
 			fixed_marks[i] = mark;
