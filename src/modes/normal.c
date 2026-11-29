@@ -2200,6 +2200,14 @@ go_to_next(key_info_t key_info, keys_info_t *keys_info, int step)
 static void
 cmd_m(key_info_t key_info, keys_info_t *keys_info)
 {
+	//add by sim1:
+	if(mark_is_set(curr_view, key_info.multi))
+	{
+		ui_sb_errf("Mark '%c' is already set!", key_info.multi);
+		curr_stats.save_msg = 1;
+		return;
+	}
+
 	const dir_entry_t *const curr = get_current_entry(curr_view);
 	if(!fentry_is_fake(curr))
 	{

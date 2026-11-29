@@ -315,6 +315,14 @@ marks_goto(view_t *view, char name)
 	}
 }
 
+//add by sim1: check if the mark is already set
+int
+mark_is_set(view_t *view, char name)
+{
+	const mark_t *const mark = get_mark_by_name(view, name);
+	return is_mark_valid(mark);
+}
+
 /* Navigates the view to given mark if it's valid.  Returns new value for
  * save_msg flag. */
 static int
