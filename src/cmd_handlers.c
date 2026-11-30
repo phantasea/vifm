@@ -3676,7 +3676,7 @@ invert_cmd(const cmd_info_t *cmd_info)
 	const char *const type_str = (cmd_info->argc == 0) ? "f" : cmd_info->argv[0];
 	const char state_type = type_str[0];
 
-	if(type_str[1] != '\0' || !char_is_one_of("fso", type_str[0]))
+	if(type_str[1] != '\0' || !char_is_one_of("fsox", type_str[0]))
 	{
 		return CMDS_ERR_INVALID_ARG;
 	}
@@ -3721,6 +3721,19 @@ print_inversion_state(char state_type)
 static void
 invert_state(char state_type)
 {
+	//add by sim1: smart invert for 's' and 'o'
+	if(state_type == 'x')
+	{
+		if (curr_view->selected_files > 0)
+		{
+			state_type = 's';
+		}
+		else
+		{
+			state_type = 'o';
+		}
+	}
+
 	if(state_type == 'f')
 	{
 		filters_invert(curr_view);
