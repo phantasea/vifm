@@ -144,6 +144,14 @@ char sys_time[64] = {0};
 static WINDOW *mtop_line;
 static WINDOW *mborder;
 
+#ifdef _WIN32
+/* Window and screen position at which the last pass-through output started.
+ * The window is NULL when there is nothing recorded. */
+static WINDOW *pass_through_win;
+static int pass_through_x;
+static int pass_through_y;
+#endif
+
 static void set_ruler_text(const char val[], int lazy_redraw);
 static int init_pair_wrapper(int pair, int fg, int bg);
 static int pair_content_wrapper(int pair, int *fg, int *bg);
@@ -485,8 +493,8 @@ ui_update_term_state(void)
 	(void)stats_update_term_state(screen_x, screen_y);
 }
 
-int
-ui_char_pressed(wint_t c)
+uint32_t
+ui_keys_pressed(const wint_t set[])
 {
 	if(curr_stats.load_stage < 2)
 	{
@@ -494,31 +502,31 @@ ui_char_pressed(wint_t c)
 	}
 
 	ui_cancellation_push_off();
-	wint_t pressed;
 
+	uint32_t mask = 0;
 	while(1)
 	{
-		pressed = L'\0';
-		/* Query single character in non-blocking mode. */
-		if(compat_wget_wch(no_delay_window, &pressed) == ERR)
+		wint_t ch = 0;
+		/* Query a single character in non-blocking mode. */
+		if(compat_wget_wch(no_delay_window, &ch) == ERR)
 		{
 			break;
 		}
 
-		if(c != NC_C_c && pressed == NC_C_c)
+		int i;
+		for(i = 0; set[i] != 0; ++i)
 		{
-			ui_cancellation_request();
-		}
-
-		if(pressed == c)
-		{
-			break;
+			if(set[i] == ch)
+			{
+				mask |= 1U << i;
+				break;
+			}
 		}
 	}
 
 	ui_cancellation_pop();
 
-	return (pressed == c);
+	return mask;
 }
 
 void
@@ -3055,6 +3063,37 @@ ui_pass_through_clear(const preview_area_t *parea)
 	const int begy = getbegy(parea->view->win) + parea->y;
 	const int begx = getbegx(parea->view->win) + parea->x;
 
+	/* Kitty graphics (e.g., in Ghostty) live on a layer of their own which
+	 * blanks don't erase.  Delete placements intersecting the cell at which
+	 * pass-through output started (it's not the top-left corner of the area when
+	 * the whole window is cleared while preview is drawn with 'padding') and free
+	 * their data.  Terminals without kitty graphics ignore the APC sequence.
+	 *
+	 * TODO: remove this workaround after changing preview_area_t into a more
+	 *       permanent data that keeps track of what's actually on the screen.
+	 *       This is unlikely to work with multiple image previews.
+	 */
+	int kitty_x = begx;
+	int kitty_y = begy;
+	if(pass_through_win == parea->view->win &&
+			pass_through_x >= begx && pass_through_x < begx + width &&
+			pass_through_y >= begy && pass_through_y < begy + height)
+	{
+		kitty_x = pass_through_x;
+		kitty_y = pass_through_y;
+		pass_through_win = NULL;
+	}
+
+	DWORD written;
+
+	char kitty_delete[sizeof("\x1b_Ga=d,d=P,x=32767,y=32767\x1b\\")];
+	int len = snprintf(kitty_delete, sizeof(kitty_delete),
+			"\x1b_Ga=d,d=P,x=%d,y=%d\x1b\\", kitty_x + 1, kitty_y + 1);
+	if(len > 0 && (size_t)len < sizeof(kitty_delete))
+	{
+		WriteFile(hout, kitty_delete, len, &written, NULL);
+	}
+
 	char *blanks = malloc(width);
 	if(blanks != NULL)
 	{
@@ -3067,7 +3106,6 @@ ui_pass_through_clear(const preview_area_t *parea)
 			SetConsoleCursorPosition(hout, pos);
 
 			/* SGR 0 resets colors to default (opaque), covering sixel pixels. */
-			DWORD written;
 			WriteFile(hout, "\x1b[0m", 4, &written, NULL);
 			WriteFile(hout, blanks, width, &written, NULL);
 		}
@@ -3093,6 +3131,10 @@ ui_pass_through(const strlist_t *lines, WINDOW *win, int x, int y)
 		DWORD orig_mode = win_vterm_start(hout);
 
 		COORD pos = { getbegx(win) + x, getbegy(win) + y };
+
+		pass_through_win = win;
+		pass_through_x = pos.X;
+		pass_through_y = pos.Y;
 
 		int i;
 		for(i = 0; i < lines->nitems; ++i)
