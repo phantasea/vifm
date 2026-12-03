@@ -1,3 +1,8 @@
+/aclocal.m4
+/configure
+/Makefile.in
+/src/Makefile.in
+
 # local automatically generated files
 /data/vifm-help.txt
 /src/compile_info.c

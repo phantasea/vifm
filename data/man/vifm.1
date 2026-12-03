@@ -1,4 +1,4 @@
-.TH VIFM 1 "9 November 2026" "vifm 0.15"
+.TH VIFM 1 "1 December 2026" "vifm 0.15"
 .\" ---------------------------------------------------------------------------
 .SH NAME
 .\" ---------------------------------------------------------------------------
@@ -5992,7 +5992,7 @@ Insert key.
 Shift + one of the keys from above, if terminal and its terminfo supports it.
 .RE
 .TP
-.BI "<c-a>,<c-b>,...,<c-z>,<c-[>,<c-\>,<c-]>,<c-^>,<c-_>"
+.BI "<c-a>,<c-b>,...,<c-z>,<c-[>,<c-\e>,<c-]>,<c-^>,<c-_>"
 Control + some key (see key conflict description below).
 .TP
 .BI "<c-@>" "" " {only for *nix}"
@@ -6565,7 +6565,7 @@ Checks type of a view's entry or of a file specified by its path.
 Parameter {file} can be of the following forms:
  \- '.' to get type of file under the cursor in the active pane
  \- numerical value base 1 to get type of file on specified line number (only
-\if there are no characters other than "+-0123456789")
+if there are no characters other than "+-0123456789")
  \- a path (prepend "./" to force interpretation of a number or '.' as a path)
 
 Optional parameter {resolve} is treated as a boolean and specifies whether
@@ -6970,11 +6970,21 @@ rotate the stack to put selected directory pair at the top.
 .LP
 .B File (:file) menu
 .LP
-Commands from vifmrc or typed on the command-line are displayed above an empty
-line if it's present.  All commands below the empty line come from .desktop
-files.
+The first column has the form "{source}:{status}".  It's purpose is to
+indicate where the entry comes from, what its kind is, and whether it's
+active (e.g., can be executed) or not.
 
-Commands detected as available have "[present]" to the left of them.
+The {source} can take the following values:
+ \- vifm \- the entry comes from within Vifm (either builtin or configured by
+the user)
+ \- xdg \- the entry comes from parsing .desktop files
+
+The {status} can take the following values:
+ \- path \- found in $PATH
+ \- shell \- assumed to be a shell builtin (depends on the value of
+\(aqshell\(aq)
+ \- lua \- the entry is backed by a Lua plugin
+ \- \- (hyphen) \- not found, the entry is not active and is skipped
 
 .TP
 .B "Enter, l"
