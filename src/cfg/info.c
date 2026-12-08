@@ -305,7 +305,7 @@ static void update_rating_star(rating_entry_t *entry, int star);
 static void update_rating_info(int star, char path[], int flag);
 static void save_rating_info(JSON_Object *root);
 static void load_rating_info(JSON_Object *root);
-static rating_entry_t * create_rating_info(int star, char path[], int flag);
+static void create_rating_info(int star, char path[], int flag);
 //add by sim1 ********************************************************
 
 /* Monitor to check for changes of vifminfo file. */
@@ -2972,7 +2972,7 @@ save_rating_info(JSON_Object *root)
 	{
 		rating_entry_t *temp = entry->next;
 
-		if (entry->star > 0)
+		if (entry->star > 0 && path_exists(entry->path, NODEREF))
 		{
 			if (entry->flag == DECRYPTED)
 			{
@@ -2990,7 +2990,6 @@ save_rating_info(JSON_Object *root)
 		}
 
 		free(entry);
-
 		entry = temp;
 	}
 }
@@ -3013,13 +3012,7 @@ load_rating_info(JSON_Object *root)
 				get_str(obj, "path", (const char **)&path))
 		{
 			str_rot_crypt(path, DECRYPTED);
-			if(!path_exists(path, NODEREF))
-			{
-				str_rot_crypt(path, ENCRYPTED);
-				flag = ENCRYPTED;
-			}
-
-			(void)create_rating_info(star, path, flag);
+			create_rating_info(star, path, flag);
 		}
 	}
 }
@@ -3039,24 +3032,24 @@ str_rot_crypt(char *str, int flag)
 	return;
 }
 
-static rating_entry_t *
+static void
 create_rating_info(int star, char path[], int flag)
 {
 	if ((star <= 0) ||
 			(flag != ENCRYPTED && flag != DECRYPTED))
 	{
-		return NULL;
+		return;
 	}
   
 	if ((NULL == path) || (0 == strlen(path)))
 	{
-		return NULL;
+		return;
 	}
   
 	rating_entry_t *entry = (rating_entry_t *)malloc(sizeof(rating_entry_t));
 	if (NULL == entry)
 	{
-		return NULL;
+		return;
 	}
 	memset(entry, 0, sizeof(rating_entry_t));
 
@@ -3068,7 +3061,7 @@ create_rating_info(int star, char path[], int flag)
 	entry->next = rating_list;
 	rating_list = entry;
 
-	return entry;
+	return;
 }
 
 static rating_entry_t *
@@ -3125,7 +3118,7 @@ update_rating_info(int star, char path[], int flag)
 	rating_entry_t *entry = search_rating_info(path);
 	if (NULL == entry)
 	{
-		(void)create_rating_info(star, path, flag);
+		create_rating_info(star, path, flag);
 		return;
 	}
 
@@ -3226,7 +3219,7 @@ get_rating_string(char buf[], int buf_len, char path[], int format)
 }
 
 void
-copy_rating_info(const char src[], const char dst[], int op)
+copy_rating_info(const char src[], const char dst[])
 {
 	if ((NULL == src) || (NULL == dst))
 	{
@@ -3239,19 +3232,8 @@ copy_rating_info(const char src[], const char dst[], int op)
 		return;
 	}
 
-	if (op == 0)  //rm
-	{
-		entry->star = 0;
-	}
-	else if (op == 1)  //mv
-	{
-		free(entry->path);
-		entry->path = strdup(dst);
-	}
-	else if (op == 2)  //cp
-	{
-		update_rating_info(entry->star, (char *)dst, entry->flag);
-	}
+	free(entry->path);
+	entry->path = strdup(dst);
 
   return;
 }

@@ -150,7 +150,7 @@ static int bg_cancellation_hook(void *arg);
 static OpsResult result_from_code(int exit_code);
 
 //add by sim1
-extern void copy_rating_info(const char src[], const char dst[], int op);
+extern void copy_rating_info(const char src[], const char dst[]);
 
 /* List of functions that implement operations. */
 static op_func op_funcs[] = {
@@ -418,12 +418,6 @@ op_removesl(ops_t *ops, void *data, const char src[], const char dst[])
 		LOG_INFO_MSG("Running rm command: \"%s\"", cmd);
 		OpsResult result = run_operation_command(ops, cmd, cancellable);
 
-		//add by sim1
-		if (OPS_SUCCEEDED == result)
-		{
-			copy_rating_info(src, dst, 0);
-		}
-
 		free(escaped);
 		return result;
 #else
@@ -459,12 +453,6 @@ op_removesl(ops_t *ops, void *data, const char src[], const char dst[])
 			};
 			err = SHFileOperationW(&fo);
 
-			//add by sim1
-			if (0 == err)
-			{
-				copy_rating_info(src, dst, 0);
-			}
-
 			log_msg("Error: %d", err);
 			free(utf16_path);
 
@@ -485,12 +473,6 @@ op_removesl(ops_t *ops, void *data, const char src[], const char dst[])
 				LOG_WERROR(GetLastError());
 			}
 
-			//add by sim1
-			if (success)
-			{
-				copy_rating_info(src, dst, 0);
-			}
-
 			free(utf16_path);
 			return result_from_code(!success);
 		}
@@ -500,15 +482,7 @@ op_removesl(ops_t *ops, void *data, const char src[], const char dst[])
 	io_args_t args = {
 		.arg1.path = src,
 	};
-	
-	//mod by sim1
-  int retval = exec_io_op(ops, &ior_rm, &args, cancellable);
-	if (0 == retval)
-	{
-		copy_rating_info(src, dst, 0);
-	}
-
-	return retval;
+	return exec_io_op(ops, &ior_rm, &args, cancellable);
 }
 
 /* OP_COPY operation handler.  Copies file/directory without overwriting
@@ -572,12 +546,6 @@ op_cp(ops_t *ops, void *data, const char src[], const char dst[],
 		LOG_INFO_MSG("Running cp command: \"%s\"", cmd);
 		OpsResult result = run_operation_command(ops, cmd, cancellable);
 
-		//add by sim1
-		if (OPS_SUCCEEDED == result)
-		{
-			copy_rating_info(src, dst, 2);
-		}
-
 		free(escaped_dst);
 		free(escaped_src);
 		return result;
@@ -623,12 +591,6 @@ op_cp(ops_t *ops, void *data, const char src[], const char dst[],
 			free(utf16_src);
 		}
 
-		//add by sim1
-		if (0 == ret)
-		{
-			copy_rating_info(src, dst, 2);
-		}
-
 		return result_from_code(ret);
 #endif
 	}
@@ -643,15 +605,7 @@ op_cp(ops_t *ops, void *data, const char src[], const char dst[],
 			.deep_copying = deep_copy,
 		},
 	};
-
-	//mod by sim1
-  OpsResult retval = exec_io_op(ops, &ior_cp, &args, cancellable);
-	if (OPS_SUCCEEDED == retval)
-	{
-		copy_rating_info(src, dst, 2);
-	}
-
-	return retval;
+	return exec_io_op(ops, &ior_cp, &args, cancellable);
 }
 
 /* OP_MOVE operation handler.  Moves file/directory without overwriting
@@ -762,7 +716,7 @@ op_mv(ops_t *ops, void *data, const char src[], const char dst[],
 		trash_file_moved(src, dst);
 		bmarks_file_moved(src, dst);
     
-		copy_rating_info(src, dst, 1);  //add by sim1
+		copy_rating_info(src, dst);  //add by sim1
 	}
 
 	return result;
@@ -1053,25 +1007,10 @@ op_rmdir(ops_t *ops, void *data, const char src[], const char dst[])
 		snprintf(cmd, sizeof(cmd), "rmdir %s", escaped);
 		free(escaped);
 		LOG_INFO_MSG("Running rmdir command: \"%s\"", cmd);
-
-		//mod by sim1
-		OpsResult ret = run_operation_command(ops, cmd, 1);
-		if (OPS_SUCCEEDED == ret)
-		{
-			copy_rating_info(src, dst, 0);
-		}
-
-		return ret;
+		return run_operation_command(ops, cmd, 1);
 #else
 		wchar_t *const utf16_path = utf8_to_utf16(src);
 		const BOOL success = RemoveDirectoryW(utf16_path);
-
-		//mod by sim1
-		if (success)
-		{
-			copy_rating_info(src, dst, 0);
-		}
-
 		free(utf16_path);
 		return result_from_code(!success);
 #endif
@@ -1081,14 +1020,7 @@ op_rmdir(ops_t *ops, void *data, const char src[], const char dst[])
 		.arg1.path = src,
 	};
 	
-	//mod by sim1
-  OpsResult retval = exec_io_op(ops, &iop_rmdir, &args, 0);
-	if (OPS_SUCCEEDED == retval)
-	{
-		copy_rating_info(src, dst, 0);
-	}
-
-	return retval;
+	return exec_io_op(ops, &iop_rmdir, &args, 0);
 }
 
 static OpsResult
