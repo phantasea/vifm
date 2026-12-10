@@ -573,9 +573,9 @@ fpos_find_group(const view_t *view, int next)
 			//add by sim1 ---------------------
 			case SK_BY_RATING:
 				get_full_path_of(nentry, sizeof(full), full);
-				nstars = get_rating_stars(full);
+				nstars = get_rating_star(full);
 				get_full_path_of(pentry, sizeof(full), full);
-				pstars = get_rating_stars(full);
+				pstars = get_rating_star(full);
 				if (nstars != pstars)
 				{
 					return pos;

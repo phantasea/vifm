@@ -3536,14 +3536,14 @@ fentry_get_size(const view_t *view, const dir_entry_t *entry)
 }
 
 //add by sim1 ++++++++++++++++++++++++++++++++++++++++++++++
-extern int has_rating_stars(const char path[]);
+extern int has_rating_star(const char path[]);
 int
-fentry_is_nonratings(const dir_entry_t *entry)
+fentry_is_nonrating(const dir_entry_t *entry)
 {
 	char full_path[PATH_MAX] = {0};
 
 	get_full_path_of(entry, sizeof(full_path), full_path);
-	if (has_rating_stars(full_path))
+	if (has_rating_star(full_path))
 	{
 		return 0;
 	}
@@ -3595,7 +3595,7 @@ fentry_is_nondotfile(const dir_entry_t *entry)
 int
 iter_nonratings_entries(view_t *view, dir_entry_t **entry)
 {
-	return iter_entries(view, entry, &fentry_is_nonratings, 1);
+	return iter_entries(view, entry, &fentry_is_nonrating, 1);
 }
 
 int

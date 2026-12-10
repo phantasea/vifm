@@ -377,7 +377,6 @@ static int global_handler(const cmd_info_t *cmd_info, int invert);
 static int subcmd_exec(const char subcmd[]);
 
 extern void modview_enter(view_t *view, int explore);
-extern int  show_ratings_menu(view_t *view);
 extern int  fpos_find_boundary(const view_t *view, int same);
 //add by sim1 ---------------------------------------
 

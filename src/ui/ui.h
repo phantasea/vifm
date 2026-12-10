@@ -135,11 +135,10 @@ typedef struct rating_entry_t
 {
 	char  *path;                   /* full path */
 	int    star;                   /* star number */
-	int    flag;                   /* if path name is encrypted */
 	struct rating_entry_t *next;   /* next entry */
 } rating_entry_t;
 
-int get_rating_stars(char path[]);
+int get_rating_star(char path[]);
 int get_rating_string(char buf[], int len, char path[], int format);
 void update_rating_info_selected(int star_num);
 //add by sim1 --- END

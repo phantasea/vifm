@@ -30,35 +30,38 @@
 #include "../utils/string_array.h"
 #include "menus.h"
 
-static int execute_ratings_cb(view_t *view, menu_data_t *m);
+static int execute_rating_cb(view_t *view, menu_data_t *m);
 static KHandlerResponse rating_khandler(view_t *view, menu_data_t *m, const wchar_t keys[]);
+static int cmp_rating_items(const void *a, const void *b);
 extern rating_entry_t * get_rating_list();
-extern void set_rating_stars(int star, char path[]);
+extern void set_rating_star(char path[], int star);
 extern void decrypt_rating_path(char path[]);
 
-int show_ratings_menu(view_t *view)
+int
+show_ratings_menu(view_t *view)
 {
 	static menu_data_t m;
 	menus_init_data(&m, view, strdup("Rating Stars -- Target"), strdup("No star ratings added"));
-	m.execute_handler = &execute_ratings_cb;
+	m.execute_handler = &execute_rating_cb;
 	m.key_handler = &rating_khandler;
 
-	rating_entry_t *entry = get_rating_list();
-	while (entry != NULL)
+	for (const rating_entry_t *entry = get_rating_list();
+			entry != NULL; entry = entry->next)
 	{
-		if (entry->star <= 0 || entry->path == NULL)
+		if (entry->star < 0 || entry->path == NULL)
 		{
-			entry = entry->next;
 			continue;
 		}
 
-		char item_buf[PATH_MAX + 1];
-		snprintf(item_buf, sizeof(item_buf), "%d %s", entry->star, entry->path);
-
-		m.len = add_to_string_array(&m.items, m.len, item_buf);
-
-		entry = entry->next;
+		char *item = format_str("%d %s", entry->star, entry->path);
+		if (item != NULL)
+		{
+			m.len = put_into_string_array(&m.items, m.len, item);
+		}
 	}
+
+	//sort by star to show rating list
+	safe_qsort(m.items, m.len, sizeof(*m.items), &cmp_rating_items);
 
 	return menus_enter(&m, view);
 }
@@ -66,7 +69,7 @@ int show_ratings_menu(view_t *view)
 /* Callback that is called when menu item is selected. 
 	 Should return non-zero to stay in menu mode. */
 static int
-execute_ratings_cb(view_t *view, menu_data_t *m)
+execute_rating_cb(view_t *view, menu_data_t *m)
 {
 	(void)menus_goto_file(m, view, m->items[m->pos]+2, 0);
 	return 0;
@@ -77,19 +80,23 @@ execute_ratings_cb(view_t *view, menu_data_t *m)
 static KHandlerResponse
 rating_khandler(view_t *view, menu_data_t *m, const wchar_t keys[])
 {
-	if(wcscmp(keys, L"dd") == 0)
+	if (wcscmp(keys, L"D") == 0 || wcscmp(keys, L"dd") == 0)
 	{
-		set_rating_stars(0, m->items[m->pos]+2);
+		set_rating_star(m->items[m->pos]+2, -1);
 		menus_remove_current(m->state);
 		return KHR_REFRESH_WINDOW;
 	}
-	else if(wcscmp(keys, L"u") == 0)
-	{
-		decrypt_rating_path(m->items[m->pos]+2);
-		menus_partial_redraw(m->state);
-		return KHR_REFRESH_WINDOW;
-	}
+
 	return KHR_UNHANDLED;
+}
+
+static int
+cmp_rating_items(const void *a, const void *b)
+{
+	int star_a = atoi(*(const char * const *)a);
+	int star_b = atoi(*(const char * const *)b);
+
+	return (star_b > star_a) - (star_b < star_a);
 }
 
 /* vim: set tabstop=2 softtabstop=2 shiftwidth=2 noexpandtab cinoptions-=(0 : */

@@ -150,7 +150,7 @@ static int bg_cancellation_hook(void *arg);
 static OpsResult result_from_code(int exit_code);
 
 //add by sim1
-extern void copy_rating_info(const char src[], const char dst[]);
+extern void move_rating_info(const char src[], const char dst[]);
 
 /* List of functions that implement operations. */
 static op_func op_funcs[] = {
@@ -716,7 +716,7 @@ op_mv(ops_t *ops, void *data, const char src[], const char dst[],
 		trash_file_moved(src, dst);
 		bmarks_file_moved(src, dst);
     
-		copy_rating_info(src, dst);  //add by sim1
+		move_rating_info(src, dst);  //add by sim1
 	}
 
 	return result;

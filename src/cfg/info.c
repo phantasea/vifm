@@ -292,20 +292,19 @@ static void store_file(const char path[], filemon_t *mon, int vinfo);
 static void get_session_dir(char buf[], size_t buf_size);
 
 //add by sim1 ********************************************************
-#define CRYPT_ROT_SHIFT 13
-#define ENCRYPTED 1
-#define DECRYPTED 0
-#define STARS_TOP 7
+#define ROT_SHIFT 13
+#define STARS_TOP  7
+#define STARS_DEL -1
 
 static rating_entry_t *rating_list = NULL;
 
 extern const char * local_getenv(const char envname[]);
-static void str_rot_crypt(char *str, int flag);
+static void str_rot_crypt(char *str, int mode);
 static void update_rating_star(rating_entry_t *entry, int star);
-static void update_rating_info(int star, char path[], int flag);
+static void update_rating_info(char path[], int star);
+static void create_rating_info(char path[], int star);
 static void save_rating_info(JSON_Object *root);
 static void load_rating_info(JSON_Object *root);
-static void create_rating_info(int star, char path[], int flag);
 //add by sim1 ********************************************************
 
 /* Monitor to check for changes of vifminfo file. */
@@ -664,7 +663,7 @@ read_legacy_info_file(const char info_file[])
 		{
 			char *path;
 			int star = strtol(line_val, &path, 10);
-			str_rot_crypt(path, DECRYPTED);
+			str_rot_crypt(path, 0);
 
 			JSON_Object *entry = append_object(ratings);
 			set_int(entry, "star", star);
@@ -2972,26 +2971,22 @@ save_rating_info(JSON_Object *root)
 	{
 		rating_entry_t *temp = entry->next;
 
-		if (entry->star > 0 && path_exists(entry->path, NODEREF))
+		//if (entry->star > 0 && path_exists(entry->path, NODEREF))
+		if (entry->star >= 0 && entry->path != NULL)
 		{
-			if (entry->flag == DECRYPTED)
-			{
-				str_rot_crypt(entry->path, ENCRYPTED);
-			}
+			str_rot_crypt(entry->path, 1);
 
 			JSON_Object *obj = append_object(ratings);
 			set_int(obj, "star", entry->star);
 			set_str(obj, "path", entry->path);
 		}
 
-		if (entry->path != NULL)
-		{
-			free(entry->path);
-		}
-
+		free(entry->path);
 		free(entry);
 		entry = temp;
 	}
+
+	rating_list = NULL;
 }
 
 static void
@@ -3004,83 +2999,76 @@ load_rating_info(JSON_Object *root)
 	{
 		JSON_Object *obj = json_array_get_object(ratings, i);
 
-		int star;
-		char *path;
-		int flag = DECRYPTED;
+		int star = 0;
+		char *path = NULL;
 
 		if(get_int(obj, "star", &star) &&
 				get_str(obj, "path", (const char **)&path))
 		{
-			str_rot_crypt(path, DECRYPTED);
-			create_rating_info(star, path, flag);
+			str_rot_crypt(path, 0);
+			create_rating_info(path, star);
 		}
 	}
 }
 
 static void
-str_rot_crypt(char *str, int flag)
+str_rot_crypt(char *str, int mode)
 {
 	if (NULL == str) {
 		return;
 	}
 
+	/*************O(n^2)*****************
 	for (int i = 0; i < strlen(str); i++)
 	{
-		str[i] += (flag == ENCRYPTED ? CRYPT_ROT_SHIFT : -CRYPT_ROT_SHIFT);
+		str[i] += (mode != 0) ? ROT_SHIFT : -ROT_SHIFT;;
 	}
-
-	return;
+	************************************/
+	//O(n) time performance
+	const int delta = (mode != 0) ? ROT_SHIFT : -ROT_SHIFT;
+	for (char *p = str; *p != '\0'; ++p)
+	{
+		*p = (char)((unsigned char)(*p) + delta);
+	}
 }
 
 static void
-create_rating_info(int star, char path[], int flag)
+create_rating_info(char path[], int star)
 {
-	if ((star <= 0) ||
-			(flag != ENCRYPTED && flag != DECRYPTED))
+	if (star < 0 || path == NULL || path[0] == '\0')
 	{
 		return;
 	}
   
-	if ((NULL == path) || (0 == strlen(path)))
-	{
-		return;
-	}
-  
-	rating_entry_t *entry = (rating_entry_t *)malloc(sizeof(rating_entry_t));
+	rating_entry_t *entry = calloc(1, sizeof(*entry));
 	if (NULL == entry)
 	{
 		return;
 	}
-	memset(entry, 0, sizeof(rating_entry_t));
 
-	entry->flag = flag;
 	entry->path = strdup(path);
 	update_rating_star(entry, star);
 
 	//add this new entry into rating list
 	entry->next = rating_list;
 	rating_list = entry;
-
-	return;
 }
 
 static rating_entry_t *
 search_rating_info(const char path[])
 {
-	if ((NULL == path) || (0 == strlen(path)))
+	if (path == NULL || path[0] == '\0')
 	{
 		return NULL;
 	}
 
-	rating_entry_t *entry = rating_list;
-	while (entry != NULL)
+	for (rating_entry_t *entry = rating_list;
+			entry != NULL; entry = entry->next)
 	{
-		if (!strcmp(entry->path, path))
+		if (entry->path != NULL && !strcmp(entry->path, path))
 		{
 			return entry;
 		}
-
-		entry = entry->next;
 	}
 
 	return NULL;
@@ -3099,31 +3087,23 @@ update_rating_star(rating_entry_t *entry, int star)
 	{
 		entry->star = STARS_TOP;
 	}
-	else if (entry->star < 0)
+	else if (entry->star <= 0)
 	{
-		entry->star = 0;
+		entry->star = STARS_DEL;
 	}
-
-	return;
 }
 
 static void
-update_rating_info(int star, char path[], int flag)
+update_rating_info(char path[], int star)
 {
-	if (NULL == path)
-	{
-		return;
-	}
-
 	rating_entry_t *entry = search_rating_info(path);
-	if (NULL == entry)
+	if (entry == NULL)
 	{
-		create_rating_info(star, path, flag);
-		return;
+		create_rating_info(path, star);
 	}
-
-	update_rating_star(entry, star);
-	return;
+	else{
+		update_rating_star(entry, star);
+	}
 }
 
 rating_entry_t *
@@ -3135,26 +3115,20 @@ get_rating_list()
 void
 update_rating_info_selected(int star)
 {
-	char path[PATH_MAX] = {0};
+	char path[PATH_MAX];
 	dir_entry_t *entry = NULL;
 
 	while (iter_marked_entries(curr_view, &entry))
 	{
+		path[0] = '\0';
 		get_full_path_of(entry, sizeof(path), path);
-		update_rating_info(star, path, DECRYPTED);
+		update_rating_info(path, star);
 	}
-
-	return;
 }
 
 void
-set_rating_stars(int star, char path[])
+set_rating_star(char path[], int star)
 {
-	if (NULL == path)
-	{
-		return;
-	}
-
 	rating_entry_t *entry = search_rating_info(path);
 	if (entry != NULL)
 	{
@@ -3163,63 +3137,67 @@ set_rating_stars(int star, char path[])
 }
 
 int
-get_rating_stars(char path[])
+get_rating_star(char path[])
 {
-	if (NULL == path)
-	{
-		return 0;
-	}
-
 	rating_entry_t *entry = search_rating_info(path);
 	if (entry == NULL)
 	{
 		return 0;
 	}
 
-	int stars = entry->star;
-	if (stars < 0) {
-		stars = 0;
-	}
-	else if (stars > STARS_TOP) {
-		stars = STARS_TOP;
+	if (entry->star < 0) {
+		return 0;
 	}
 
-	return stars;
+	if (entry->star > STARS_TOP) {
+		return STARS_TOP;
+	}
+
+	return entry->star;
 }
 
 int
 get_rating_string(char buf[], int buf_len, char path[], int format)
 {
-		char rating[64] = {0};
+	if (buf == NULL || buf_len == 0) {
+		return 0;
+	}
 
-		const char *display = local_getenv("DISPLAY");
-    int stars = get_rating_stars(path);
-		for (int i = 0; i < stars; i++)
-		{
-			if (strlen(display) > 0)  //$DISPLAY==":0" in X
-			{
-				strcat(rating, "");
-			}
-			else
-			{
-				strcat(rating, "★");
-			}
-		}
+  int star = get_rating_star(path);
+	if (star <= 0)
+	{
+		buf[0] = '\0';
+		return 0;
+	}
 
-		if (format)
-		{
-			snprintf(buf, buf_len, "%*s%s", (STARS_TOP - stars), "", rating);
-		}
-		else
-		{
-			snprintf(buf, buf_len, "%s", rating);
-		}
+	const char *disp = local_getenv("DISPLAY");
+	const char *icon = (disp[0] != '\0') ? "" : "★";
+	const size_t width = strlen(icon);
 
-		return stars;
+	char rating[64];
+	size_t pos = 0;
+
+	for (int i = 0; i < star && (pos + width) < sizeof(rating); ++i)
+	{
+		memcpy(rating + pos, icon, width);
+		pos += width;
+	}
+	rating[pos] = '\0';
+
+	if (format)
+	{
+		snprintf(buf, buf_len, "%*s%s", (STARS_TOP - star), "", rating);
+	}
+	else
+	{
+		snprintf(buf, buf_len, "%s", rating);
+	}
+
+	return star;
 }
 
 void
-copy_rating_info(const char src[], const char dst[])
+move_rating_info(const char src[], const char dst[])
 {
 	if ((NULL == src) || (NULL == dst))
 	{
@@ -3234,12 +3212,10 @@ copy_rating_info(const char src[], const char dst[])
 
 	free(entry->path);
 	entry->path = strdup(dst);
-
-  return;
 }
 
 int
-has_rating_stars(const char path[])
+has_rating_star(const char path[])
 {
 	if (!search_rating_info(path))
 	{
@@ -3247,28 +3223,6 @@ has_rating_stars(const char path[])
 	}
 
 	return 1;
-}
-
-void
-decrypt_rating_path(char path[])
-{
-	if (NULL == path) {
-		return;
-	}
-
-	rating_entry_t *entry = search_rating_info(path);
-	if (NULL == entry) {
-		return;
-	}
-
-	if (entry->flag == DECRYPTED) {
-		return;
-	}
-
-	str_rot_crypt(path, DECRYPTED);
-	entry->path = strdup(path);
-	entry->flag = DECRYPTED;
-	return;
 }
 //add by sim1 ***************************************************
 

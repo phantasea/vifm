@@ -933,10 +933,10 @@ compare_rating(const dir_entry_t *f, const dir_entry_t *s)
 	int  fstar, sstar;
 
 	get_full_path_of(f, sizeof(path), path);
-	fstar = get_rating_stars(path);
+	fstar = get_rating_star(path);
 
 	get_full_path_of(s, sizeof(path), path);
-	sstar = get_rating_stars(path);
+	sstar = get_rating_star(path);
 
 	return (fstar < sstar) ? -1 : (fstar > sstar);
 }
