@@ -52,6 +52,7 @@
 #include "utils/utils.h"
 #include "background.h"
 #include "bmarks.h"
+#include "ratings.h"
 #include "status.h"
 #include "trash.h"
 
@@ -148,9 +149,6 @@ static OpsResult run_operation_command(ops_t *ops, char cmd[], int cancellable);
 static int ops_runs_in_bg(const ops_t *ops);
 static int bg_cancellation_hook(void *arg);
 static OpsResult result_from_code(int exit_code);
-
-//add by sim1
-extern void move_rating_info(const char src[], const char dst[]);
 
 /* List of functions that implement operations. */
 static op_func op_funcs[] = {

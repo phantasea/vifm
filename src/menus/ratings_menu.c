@@ -18,13 +18,13 @@
  */
 
 #include "ratings_menu.h"
-#include "../ratings.h"
 
 #include <curses.h> /* getmaxx() */
 
 #include <stdio.h> /* snprintf() */
 #include <string.h> /* strdup() strcpy() strlen() */
 
+#include "../ratings.h"
 #include "../ui/ui.h"
 #include "../utils/path.h"
 #include "../utils/str.h"
@@ -34,9 +34,6 @@
 static int execute_rating_cb(view_t *view, menu_data_t *m);
 static KHandlerResponse rating_khandler(view_t *view, menu_data_t *m, const wchar_t keys[]);
 static int cmp_rating_items(const void *a, const void *b);
-extern rating_entry_t * get_rating_list();
-extern void set_rating_star(char path[], int star);
-extern void decrypt_rating_path(char path[]);
 
 int
 show_ratings_menu(view_t *view)

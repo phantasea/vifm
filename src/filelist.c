@@ -82,6 +82,7 @@
 #include "macros.h"
 #include "marks.h"
 #include "opt_handlers.h"
+#include "ratings.h"
 #include "registers.h"
 #include "running.h"
 #include "sort.h"
@@ -3536,7 +3537,6 @@ fentry_get_size(const view_t *view, const dir_entry_t *entry)
 }
 
 //add by sim1 ++++++++++++++++++++++++++++++++++++++++++++++
-extern int has_rating_star(const char path[]);
 int
 fentry_is_nonrating(const dir_entry_t *entry)
 {
