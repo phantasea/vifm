@@ -43,6 +43,7 @@
 #include "utils/utils.h"
 #include "filelist.h"
 #include "filtering.h"
+#include "ratings.h"
 #include "status.h"
 #include "types.h"
 
@@ -110,7 +111,8 @@ static int compare_item_count(const dir_entry_t *f, int fdir,
 		const dir_entry_t *s, int sdir);
 static int compare_group(const char f[], const char s[], regex_t *regex);
 static int compare_targets(const dir_entry_t *f, const dir_entry_t *s);
-static int compare_rating(const dir_entry_t *f, const dir_entry_t *s);  //add by sim1
+//add by sim1:
+static int compare_ratings(const dir_entry_t *f, const dir_entry_t *s);
 
 /* The following variables are set by prepare_for_sorting(). */
 
@@ -670,7 +672,7 @@ sort_dir_list(const void *one, const void *two)
 #endif
 		//add by sim1  *******************************************************
 		case SK_BY_RATING:
-			retval = compare_rating(first, second);
+			retval = compare_ratings(first, second);
 			break;
 		//add by sim1  *******************************************************
 	}
@@ -925,22 +927,29 @@ get_secondary_key(SortingKey primary_key)
 	return SK_BY_SIZE;
 }
 
-//add by sim1  *******************************************************
+//add by sim1: ++++++++++++++++++++++++++++++++++++++++++++
 static int
-compare_rating(const dir_entry_t *f, const dir_entry_t *s)
+compare_ratings(const dir_entry_t *f, const dir_entry_t *s)
 {
-	char path[PATH_MAX] = {0};
-	int  fstar, sstar;
+	char fpath[PATH_MAX];
+	char spath[PATH_MAX];
+	fpath[0] = '\0';
+	spath[0] = '\0';
 
-	get_full_path_of(f, sizeof(path), path);
-	fstar = get_rating_star(path);
+	get_full_path_of(f, sizeof(fpath), fpath);
+	get_full_path_of(s, sizeof(spath), spath);
 
-	get_full_path_of(s, sizeof(path), path);
-	sstar = get_rating_star(path);
+	int fstar = get_rating_star(fpath);
+	int sstar = get_rating_star(spath);
 
-	return (fstar < sstar) ? -1 : (fstar > sstar);
+	if (fstar != sstar)
+	{
+		return (sstar > fstar) - (sstar < fstar);
+	}
+
+	return strcmp(spath, fpath);
 }
-//add by sim1  *******************************************************
+//add by sim1: --------------------------------------------
 
 /* vim: set tabstop=2 softtabstop=2 shiftwidth=2 noexpandtab cinoptions-=(0 : */
 /* vim: set cinoptions+=t0 filetype=c : */

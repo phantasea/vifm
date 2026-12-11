@@ -182,11 +182,10 @@ am_vifm_OBJECTS = cfg/config.$(OBJEXT) cfg/info.$(OBJEXT) \
 	menus/jobs_menu.$(OBJEXT) menus/locate_menu.$(OBJEXT) \
 	menus/trash_menu.$(OBJEXT) menus/trashes_menu.$(OBJEXT) \
 	menus/map_menu.$(OBJEXT) menus/marks_menu.$(OBJEXT) \
-	menus/media_menu.$(OBJEXT) menus/menus.$(OBJEXT) \
-	menus/plugins_menu.$(OBJEXT) menus/registers_menu.$(OBJEXT) \
-	menus/undolist_menu.$(OBJEXT) menus/users_menu.$(OBJEXT) \
-	menus/vifm_menu.$(OBJEXT) \
-	menus/ratings_menu.$(OBJEXT) \
+	menus/ratings_menu.$(OBJEXT) menus/media_menu.$(OBJEXT) \
+	menus/menus.$(OBJEXT) menus/plugins_menu.$(OBJEXT) \
+	menus/registers_menu.$(OBJEXT) menus/undolist_menu.$(OBJEXT) \
+	menus/users_menu.$(OBJEXT) menus/vifm_menu.$(OBJEXT) \
 	modes/dialogs/attr_dialog_nix.$(OBJEXT) \
 	modes/dialogs/change_dialog.$(OBJEXT) \
 	modes/dialogs/msg_dialog.$(OBJEXT) \
@@ -227,9 +226,9 @@ am_vifm_OBJECTS = cfg/config.$(OBJEXT) cfg/info.$(OBJEXT) \
 	flist_hist.$(OBJEXT) flist_pos.$(OBJEXT) flist_sel.$(OBJEXT) \
 	instance.$(OBJEXT) ipc.$(OBJEXT) macros.$(OBJEXT) \
 	marks.$(OBJEXT) ops.$(OBJEXT) opt_handlers.$(OBJEXT) \
-	plugins.$(OBJEXT) registers.$(OBJEXT) running.$(OBJEXT) \
-	search.$(OBJEXT) signals.$(OBJEXT) sort.$(OBJEXT) \
-	status.$(OBJEXT) tags.$(OBJEXT) trash.$(OBJEXT) \
+	plugins.$(OBJEXT) ratings.$(OBJEXT) registers.$(OBJEXT) \
+	running.$(OBJEXT) search.$(OBJEXT) signals.$(OBJEXT) \
+	sort.$(OBJEXT) status.$(OBJEXT) tags.$(OBJEXT) trash.$(OBJEXT) \
 	types.$(OBJEXT) undo.$(OBJEXT) vcache.$(OBJEXT) \
 	version.$(OBJEXT) viewcolumns_parser.$(OBJEXT) vifm.$(OBJEXT)
 nodist_vifm_OBJECTS = compile_info.$(OBJEXT)
@@ -293,31 +292,31 @@ am__depfiles_remade = ./$(DEPDIR)/args.Po ./$(DEPDIR)/background.Po \
 	./$(DEPDIR)/fops_rename.Po ./$(DEPDIR)/instance.Po \
 	./$(DEPDIR)/ipc.Po ./$(DEPDIR)/macros.Po ./$(DEPDIR)/marks.Po \
 	./$(DEPDIR)/ops.Po ./$(DEPDIR)/opt_handlers.Po \
-	./$(DEPDIR)/plugins.Po ./$(DEPDIR)/registers.Po \
-	./$(DEPDIR)/running.Po ./$(DEPDIR)/search.Po \
-	./$(DEPDIR)/signals.Po ./$(DEPDIR)/sort.Po \
-	./$(DEPDIR)/status.Po ./$(DEPDIR)/tags.Po ./$(DEPDIR)/trash.Po \
-	./$(DEPDIR)/types.Po ./$(DEPDIR)/undo.Po ./$(DEPDIR)/vcache.Po \
-	./$(DEPDIR)/version.Po ./$(DEPDIR)/viewcolumns_parser.Po \
-	./$(DEPDIR)/vifm.Po cfg/$(DEPDIR)/config.Po \
-	cfg/$(DEPDIR)/info.Po compat/$(DEPDIR)/curses.Po \
-	compat/$(DEPDIR)/dtype.Po compat/$(DEPDIR)/getopt.Po \
-	compat/$(DEPDIR)/getopt1.Po compat/$(DEPDIR)/mntent.Po \
-	compat/$(DEPDIR)/os.Po compat/$(DEPDIR)/pthread.Po \
-	compat/$(DEPDIR)/reallocarray.Po engine/$(DEPDIR)/abbrevs.Po \
-	engine/$(DEPDIR)/autocmds.Po engine/$(DEPDIR)/cmds.Po \
-	engine/$(DEPDIR)/completion.Po engine/$(DEPDIR)/functions.Po \
-	engine/$(DEPDIR)/keys.Po engine/$(DEPDIR)/mode.Po \
-	engine/$(DEPDIR)/options.Po engine/$(DEPDIR)/parsing.Po \
-	engine/$(DEPDIR)/text_buffer.Po engine/$(DEPDIR)/var.Po \
-	engine/$(DEPDIR)/variables.Po int/$(DEPDIR)/desktop.Po \
-	int/$(DEPDIR)/ext_edit.Po int/$(DEPDIR)/file_magic.Po \
-	int/$(DEPDIR)/fuse.Po int/$(DEPDIR)/path_env.Po \
-	int/$(DEPDIR)/term_title.Po int/$(DEPDIR)/vim.Po \
-	io/$(DEPDIR)/ioe.Po io/$(DEPDIR)/ioeta.Po io/$(DEPDIR)/iop.Po \
-	io/$(DEPDIR)/ior.Po io/private/$(DEPDIR)/ioc.Po \
-	io/private/$(DEPDIR)/ioe.Po io/private/$(DEPDIR)/ioeta.Po \
-	io/private/$(DEPDIR)/ionotif.Po \
+	./$(DEPDIR)/plugins.Po ./$(DEPDIR)/ratings.Po \
+	./$(DEPDIR)/registers.Po ./$(DEPDIR)/running.Po \
+	./$(DEPDIR)/search.Po ./$(DEPDIR)/signals.Po \
+	./$(DEPDIR)/sort.Po ./$(DEPDIR)/status.Po ./$(DEPDIR)/tags.Po \
+	./$(DEPDIR)/trash.Po ./$(DEPDIR)/types.Po ./$(DEPDIR)/undo.Po \
+	./$(DEPDIR)/vcache.Po ./$(DEPDIR)/version.Po \
+	./$(DEPDIR)/viewcolumns_parser.Po ./$(DEPDIR)/vifm.Po \
+	cfg/$(DEPDIR)/config.Po cfg/$(DEPDIR)/info.Po \
+	compat/$(DEPDIR)/curses.Po compat/$(DEPDIR)/dtype.Po \
+	compat/$(DEPDIR)/getopt.Po compat/$(DEPDIR)/getopt1.Po \
+	compat/$(DEPDIR)/mntent.Po compat/$(DEPDIR)/os.Po \
+	compat/$(DEPDIR)/pthread.Po compat/$(DEPDIR)/reallocarray.Po \
+	engine/$(DEPDIR)/abbrevs.Po engine/$(DEPDIR)/autocmds.Po \
+	engine/$(DEPDIR)/cmds.Po engine/$(DEPDIR)/completion.Po \
+	engine/$(DEPDIR)/functions.Po engine/$(DEPDIR)/keys.Po \
+	engine/$(DEPDIR)/mode.Po engine/$(DEPDIR)/options.Po \
+	engine/$(DEPDIR)/parsing.Po engine/$(DEPDIR)/text_buffer.Po \
+	engine/$(DEPDIR)/var.Po engine/$(DEPDIR)/variables.Po \
+	int/$(DEPDIR)/desktop.Po int/$(DEPDIR)/ext_edit.Po \
+	int/$(DEPDIR)/file_magic.Po int/$(DEPDIR)/fuse.Po \
+	int/$(DEPDIR)/path_env.Po int/$(DEPDIR)/term_title.Po \
+	int/$(DEPDIR)/vim.Po io/$(DEPDIR)/ioe.Po io/$(DEPDIR)/ioeta.Po \
+	io/$(DEPDIR)/iop.Po io/$(DEPDIR)/ior.Po \
+	io/private/$(DEPDIR)/ioc.Po io/private/$(DEPDIR)/ioe.Po \
+	io/private/$(DEPDIR)/ioeta.Po io/private/$(DEPDIR)/ionotif.Po \
 	io/private/$(DEPDIR)/traverser.Po lua/$(DEPDIR)/common.Po \
 	lua/$(DEPDIR)/vifm.Po lua/$(DEPDIR)/vifm_abbrevs.Po \
 	lua/$(DEPDIR)/vifm_cmds.Po lua/$(DEPDIR)/vifm_color.Po \
@@ -1059,6 +1058,7 @@ vifm_SOURCES = \
 	ops.c ops.h \
 	opt_handlers.c opt_handlers.h \
 	plugins.c plugins.h \
+	ratings.c ratings.h \
 	registers.c registers.h \
 	running.c running.h \
 	search.c search.h \
@@ -1715,6 +1715,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ops.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/opt_handlers.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/plugins.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ratings.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/registers.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/running.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/search.Po@am__quote@ # am--include-marker
@@ -2761,6 +2762,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/ops.Po
 	-rm -f ./$(DEPDIR)/opt_handlers.Po
 	-rm -f ./$(DEPDIR)/plugins.Po
+	-rm -f ./$(DEPDIR)/ratings.Po
 	-rm -f ./$(DEPDIR)/registers.Po
 	-rm -f ./$(DEPDIR)/running.Po
 	-rm -f ./$(DEPDIR)/search.Po
@@ -3033,6 +3035,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/ops.Po
 	-rm -f ./$(DEPDIR)/opt_handlers.Po
 	-rm -f ./$(DEPDIR)/plugins.Po
+	-rm -f ./$(DEPDIR)/ratings.Po
 	-rm -f ./$(DEPDIR)/registers.Po
 	-rm -f ./$(DEPDIR)/running.Po
 	-rm -f ./$(DEPDIR)/search.Po

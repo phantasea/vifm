@@ -18,6 +18,7 @@
  */
 
 #include "ratings_menu.h"
+#include "../ratings.h"
 
 #include <curses.h> /* getmaxx() */
 

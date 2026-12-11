@@ -131,18 +131,6 @@ enum
 	SK_TOTAL
 };
 
-typedef struct rating_entry_t
-{
-	char  *path;                   /* full path */
-	int    star;                   /* star number */
-	struct rating_entry_t *next;   /* next entry */
-} rating_entry_t;
-
-int get_rating_star(char path[]);
-int get_rating_string(char buf[], int len, char path[], int format);
-void update_rating_info_selected(int star_num);
-//add by sim1 --- END
-
 /* Type of file numbering. */
 typedef enum
 {

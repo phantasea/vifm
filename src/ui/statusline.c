@@ -48,6 +48,7 @@
 #include "../utils/utils.h"
 #include "../background.h"
 #include "../filelist.h"
+#include "../ratings.h"
 #include "color_scheme.h"
 #include "colored_line.h"
 #include "ui.h"
@@ -479,7 +480,7 @@ parse_view_macros(view_t *view, const char **format, const char macros[],
 				{
 					memset(path, 0, sizeof(path));
 					get_full_path_at(view, view->list_pos, sizeof(path), path);
-					(void)get_rating_string(buf, sizeof(buf), path, 0);
+					(void)format_rating_stars(buf, sizeof(buf), path, 0);
 					len_rating = wide_len(buf);
 				}
 				break;

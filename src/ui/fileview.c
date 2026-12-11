@@ -48,6 +48,7 @@
 #include "../flist_hist.h"
 #include "../flist_pos.h"
 #include "../opt_handlers.h"
+#include "../ratings.h"
 #include "../sort.h"
 #include "../vifm.h"
 #include "color_scheme.h"
@@ -167,10 +168,8 @@ static void format_inode(void *data, size_t buf_len, char buf[],
 		const format_info_t *info);
 #endif
 //add by sim1
-static void format_rating(void *data, size_t buf_len, char buf[],
-		const format_info_t *info);
-static void format_id(void *data, size_t buf_len, char buf[],
-		const format_info_t *info);
+static void format_ratings(void *data, size_t buf_len, char buf[], const format_info_t *info);
+static void format_id(void *data, size_t buf_len, char buf[], const format_info_t *info);
 static void hide_miller_graphics(view_t *view);
 static size_t calculate_column_width(view_t *view);
 static size_t calculate_columns_count(view_t *view);
@@ -222,7 +221,7 @@ fview_setup(void)
 		{ SK_BY_INODE, &format_inode },
 #endif
 		//add by sim1
-		{ SK_BY_RATING, &format_rating },
+		{ SK_BY_RATING, &format_ratings },
 	};
 	ARRAY_GUARD(sort_to_func, SK_COUNT);
 
@@ -1860,23 +1859,19 @@ format_inode(void *data, size_t buf_len, char buf[], const format_info_t *info)
 #endif
 
 //add by sim1 ***************************************************
-/* File star rating format callback for column_view unit. */
 static void
-format_rating(void *data, size_t buf_len, char buf[], const format_info_t *info)
+format_ratings(void *data, size_t buf_len, char buf[], const format_info_t *info)
 {
 	const column_data_t *cdt = info->data;
-	view_t *view = cdt->view;
-	int pos = cdt->line_pos;
+	char path[PATH_MAX];
+	path[0] = '\0';
 
-	char path[PATH_MAX] = {0};
-	get_full_path_at(view, pos, sizeof(path), path);
-	int stars = get_rating_string(buf, buf_len, path, 1);
-	if (stars <= 0)
+	get_full_path_at(cdt->view, cdt->line_pos, sizeof(path), path);
+
+	if (format_rating_stars(buf, buf_len, path, 1) <= 0)
 	{
 		format_size(data, buf_len, buf, info);
 	}
-
-	return;
 }
 //add by sim1 ***************************************************
 

@@ -337,6 +337,7 @@ vifm_SOURCES = \
 	ops.c ops.h \
 	opt_handlers.c opt_handlers.h \
 	plugins.c plugins.h \
+	ratings.c ratings.h \
 	registers.c registers.h \
 	running.c running.h \
 	search.c search.h \

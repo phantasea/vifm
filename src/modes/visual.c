@@ -49,6 +49,7 @@
 #include "../fops_misc.h"
 #include "../fops_rename.h"
 #include "../marks.h"
+#include "../ratings.h"
 #include "../registers.h"
 #include "../running.h"
 #include "../search.h"

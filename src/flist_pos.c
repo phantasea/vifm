@@ -37,6 +37,7 @@
 #include "utils/utils.h"
 #include "filelist.h"
 #include "filtering.h"
+#include "ratings.h"
 #include "types.h"
 
 static int get_curr_col(const view_t *view);
