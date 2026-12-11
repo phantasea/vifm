@@ -64,6 +64,26 @@ show_ratings_menu(view_t *view)
 	return menus_enter(&m, view);
 }
 
+static int
+cmp_rating_items(const void *a, const void *b)
+{
+	const char *item_a = *(const char * const *)a;
+	const char *item_b = *(const char * const *)b;
+
+	int star_a = atoi(item_a);
+	int star_b = atoi(item_b);
+
+	if (star_a != star_b)
+	{
+		return (star_b > star_a) - (star_b < star_a);
+	}
+
+	const char *path_a = strchr(item_a, ' ');
+	const char *path_b = strchr(item_b, ' ');
+
+	return strcmp(path_a + 1, path_b + 1);
+}
+
 /* Callback that is called when menu item is selected. 
 	 Should return non-zero to stay in menu mode. */
 static int
@@ -86,15 +106,6 @@ rating_khandler(view_t *view, menu_data_t *m, const wchar_t keys[])
 	}
 
 	return KHR_UNHANDLED;
-}
-
-static int
-cmp_rating_items(const void *a, const void *b)
-{
-	int star_a = atoi(*(const char * const *)a);
-	int star_b = atoi(*(const char * const *)b);
-
-	return (star_b > star_a) - (star_b < star_a);
 }
 
 /* vim: set tabstop=2 softtabstop=2 shiftwidth=2 noexpandtab cinoptions-=(0 : */
