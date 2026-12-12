@@ -81,7 +81,7 @@ cmp_rating_items(const void *a, const void *b)
 	const char *path_a = strchr(item_a, ' ');
 	const char *path_b = strchr(item_b, ' ');
 
-	return strcmp(path_a + 1, path_b + 1);
+	return strcasecmp(path_a + 1, path_b + 1);
 }
 
 /* Callback that is called when menu item is selected. 

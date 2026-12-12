@@ -393,25 +393,22 @@ parse_view_macros(view_t *view, const char **format, const char macros[],
 			//add by sim1: ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 			case 'T':
 				{
-					char path[2*PATH_MAX + 5] = {0};
-					char name[PATH_MAX + 1] = {0};
-					format_entry_name(curr, NF_NONE, sizeof(name), name);
-
-					if(curr->type == FT_LINK)
+					path[0] = '\0';
+					const bool is_link = (curr->type == FT_LINK);
+					if (is_link)
 					{
-						char full_path[PATH_MAX + 1] = {0};
-						char link_path[PATH_MAX + 1] = {0};
+						char full_path[PATH_MAX + 1];
+						full_path[0] = '\0';
 						get_full_path_of(curr, sizeof(full_path), full_path);
-						if(get_link_target(full_path, link_path, sizeof(link_path)) != 0)
+						if(get_link_target(full_path, path, sizeof(path)) != 0)
 						{
 							copy_str(buf, sizeof(buf), "Failed to resolve symlink!");
 							break;
 						}
-						snprintf(path, sizeof(path), "%s", link_path);
 					}
 					else
 					{
-						snprintf(path, sizeof(path), "%s", name);
+						format_entry_name(curr, NF_NONE, sizeof(path), path);
 					}
 
 					// [-rwxrwxrwx]|simone:simone|12:30 05/21/25|***|  "xxxxx"
@@ -421,22 +418,16 @@ parse_view_macros(view_t *view, const char **format, const char macros[],
 					}
 
 					//2:two spaces 2:two double quotes
-					int maxlen = cfg.columns - len_left - 2 - 2;
-
-					if (curr->type == FT_LINK) {
-						maxlen -= 3;  //strlen("-> ")
-					}
-
+					int maxlen = cfg.columns - len_left - 2 - 2 - (is_link ? 3 : 0);
 					if (maxlen < 6) {
 						maxlen = 6;   //strlen("….xxxx")
 					}
 
 					char *ellipsis = left_ellipsis(path, maxlen, curr_stats.ellipsis);
-					if (curr->type == FT_LINK) {
-						snprintf(buf, sizeof(buf), "=> \"%s\"", ellipsis);
-					} else {
-						snprintf(buf, sizeof(buf), "\"%s\"", ellipsis);
-					}
+					const char *display_path = ellipsis ? ellipsis : path;
+					const int max_bytes = (int)sizeof(buf) - (is_link ? 6 : 3);
+					snprintf(buf, sizeof(buf), "%s\"%.*s\"",
+							is_link ? "=> " : "", max_bytes, display_path);
 
 					free(ellipsis);
 					break;
@@ -478,10 +469,16 @@ parse_view_macros(view_t *view, const char **format, const char macros[],
 			//add by sim1 ************************************************
 			case 'r':
 				{
-					memset(path, 0, sizeof(path));
+					path[0] = '\0';
 					get_full_path_at(view, view->list_pos, sizeof(path), path);
-					(void)format_rating_stars(buf, sizeof(buf), path, 0);
-					len_rating = wide_len(buf);
+					if (format_rating_stars(buf, sizeof(buf), path, 0) > 0)
+					{
+						len_rating = wide_len(buf);
+					}
+					else
+					{
+						len_rating = 0;
+					}
 				}
 				break;
 			case 'n':

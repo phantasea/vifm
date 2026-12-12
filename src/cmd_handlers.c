@@ -4000,6 +4000,8 @@ mkdir_cmd(const cmd_info_t *cmd_info)
 	if (!ret && cfg.cd_after_mkdir && cmd_info->argc == 1)
 	{
 		char full[PATH_MAX + 1];
+		full[0] = '\0';
+
 		const char *const curr_dir = flist_get_dir(curr_view);
 		to_canonic_path(cmd_info->argv[0], curr_dir, full, sizeof(full));
 		(void)cd(curr_view, curr_dir, full);
@@ -5323,20 +5325,57 @@ tabprevious_cmd(const cmd_info_t *cmd_info)
 }
 
 /* Creates files. */
+//mod by sim1: support trailing-slash directory creation
 static int
 touch_cmd(const cmd_info_t *cmd_info)
 {
-	const int at = get_at(curr_view, cmd_info);
-
-	//add by sim1
-	//ui_sb_errf("==%i==%s==", cmd_info->argc, cmd_info->argv[0]);
-	if (cmd_info->argc == 1 &&
-			cmd_info->argv[0][strlen(cmd_info->argv[0]) - 1] == '/')
+	if (cmd_info->argc == 1)
 	{
-		return mkdir_cmd(cmd_info);
+		const int at = get_at(curr_view, cmd_info);
+		const char *const arg = cmd_info->argv[0];
+		const size_t len = strlen(arg);
+		if (len > 0 && arg[len - 1] == '/')
+		{
+	    return fops_mkdirs(curr_view, at, cmd_info->argv, 1, 1) != 0;
+		}
+
+		return fops_mkfiles(curr_view, at, cmd_info->argv, 1) != 0;
 	}
 
-	return fops_mkfiles(curr_view, at, cmd_info->argv, cmd_info->argc) != 0;
+	char *dirs[16];
+	char *files[16];
+	int ndirs = 0;
+	int nfiles = 0;
+
+	const int max = MIN(cmd_info->argc, (int)ARRAY_LEN(dirs));
+	for (int i = 0; i < max; ++i)
+	{
+		char *const arg = cmd_info->argv[i];
+		const size_t len = strlen(arg);
+		if (len > 0 && arg[len - 1] == '/')
+		{
+			dirs[ndirs++] = arg;
+		}
+		else
+		{
+			files[nfiles++] = arg;
+		}
+	}
+
+	const int at = get_at(curr_view, cmd_info);
+	int ret = 0;
+
+	if (ndirs > 0)
+	{
+		ret |= (fops_mkdirs(curr_view, at, dirs, ndirs, 1) != 0);
+	}
+
+	if (nfiles > 0)
+	{
+		ret |= (fops_mkfiles(curr_view, at, files, nfiles) != 0);
+	}
+
+	return ret;
 }
 
 /* Gets destination position based on range.  Returns the position. */

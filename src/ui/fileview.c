@@ -1781,7 +1781,8 @@ format_time(void *data, size_t buf_len, char buf[], const format_info_t *info)
 	{
 		//mod by sim1 ***************************************
 		//strftime(buf, buf_len + 1, cfg.time_format, tm_ptr);
-		char tmp[64] = {0};
+		char tmp[64];
+		tmp[0] = '\0';
 		strftime(tmp, sizeof(tmp), cfg.time_format, tm_ptr);
 		snprintf(buf, buf_len + 1, " | ");
 		strcat(buf, tmp);
@@ -1880,7 +1881,7 @@ static void
 format_id(void *data, size_t buf_len, char buf[], const format_info_t *info)
 {
 	const column_data_t *cdt = info->data;
-	snprintf(buf, buf_len, "#%03d", cdt->entry->id);  //mod by sim1
+	snprintf(buf, buf_len, "#%03d", cdt->entry->id);  //mod by sim1: compare-mode
 }
 
 void

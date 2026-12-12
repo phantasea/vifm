@@ -177,23 +177,23 @@ format_rating_stars(char buf[], int buf_len, char path[], int format)
 	const char *icon = (disp[0] != '\0') ? "" : "★";
 	const size_t width = strlen(icon);
 
-	char rating[64];
+	char ratings[64];
 	size_t pos = 0;
 
-	for (int i = 0; i < star && (pos + width) < sizeof(rating); ++i)
+	for (int i = 0; i < star && (pos + width) < sizeof(ratings); ++i)
 	{
-		memcpy(rating + pos, icon, width);
+		memcpy(ratings + pos, icon, width);
 		pos += width;
 	}
-	rating[pos] = '\0';
+	ratings[pos] = '\0';
 
 	if (format)
 	{
-		snprintf(buf, buf_len, "%*s%s", (STARS_TOP - star), "", rating);
+		snprintf(buf, buf_len, "%*s%s", (STARS_TOP - star), "", ratings);
 	}
 	else
 	{
-		snprintf(buf, buf_len, "%s", rating);
+		snprintf(buf, buf_len, "%s", ratings);
 	}
 
 	return star;

@@ -3540,7 +3540,7 @@ fentry_get_size(const view_t *view, const dir_entry_t *entry)
 int
 fentry_is_nonrating(const dir_entry_t *entry)
 {
-	char full_path[PATH_MAX] = {0};
+	char full_path[PATH_MAX + 1];
 
 	get_full_path_of(entry, sizeof(full_path), full_path);
 	if (has_rating_star(full_path))
@@ -3573,7 +3573,7 @@ fentry_is_nondirectory(const dir_entry_t *entry)
 
 	if(entry->type == FT_LINK)
 	{
-		char full_path[PATH_MAX];
+		char full_path[PATH_MAX + 1];
 		get_full_path_of(entry, sizeof(full_path), full_path);
 		return !(get_symlink_type(full_path) != SLT_UNKNOWN);
 	}

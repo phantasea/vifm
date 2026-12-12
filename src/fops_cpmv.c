@@ -211,36 +211,32 @@ fops_cpmv(view_t *view, char *list[], int nlines, CopyMoveLikeOp op, int flags)
 		free_string_array(list, nlines);
 	}
 
-	//add by sim1
-	char op_type[32] = {0};
+	//mod by sim1
+	const char *verb = NULL;
 	if (op == CMLO_COPY)
 	{
-		if (view == curr_view) {
-			strcpy(op_type, "copied to other pane");
-		} else {
-			strcpy(op_type, "copied to current pane");
-		}
+		verb = "copied";
 	}
 	else if (op == CMLO_MOVE)
 	{
-		if (view == curr_view) {
-			strcpy(op_type, "moved to other pane");
-		} else {
-			strcpy(op_type, "moved to current pane");
-		}
+		verb = "moved";
 	}
 	else if (op == CMLO_LINK_ABS || op == CMLO_LINK_REL)
 	{
-		if (view == curr_view) {
-			strcpy(op_type, "linked to other pane");
-		} else {
-			strcpy(op_type, "linked to current pane");
-		}
+		verb = "linked";
 	}
 
-	//mod by sim1
+	char op_desc[32];
+	const char *op_text = "processed";
+	if (verb != NULL)
+	{
+		const char *const target = (view == curr_view) ? "other pane" : "current pane";
+		snprintf(op_desc, sizeof(op_desc), "%s to %s", verb, target);
+		op_text = op_desc;
+	}
+
 	ui_sb_msgf("%d item%s %s!%s", ops->succeeded, psuffix(ops->succeeded),
-			op_type[0] == '\0' ? "processed" : op_type, fops_get_cancellation_suffix());
+			op_text, fops_get_cancellation_suffix());
 
 	fops_free_ops(ops);
 

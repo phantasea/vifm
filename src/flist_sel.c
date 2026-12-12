@@ -404,13 +404,13 @@ flist_sel_by_pattern(view_t *view, const char pattern[], int erase_old, int sele
 int
 flist_sel_for_gcmd(view_t *view, const char pattern[], int drop, int flag, int begin, int end)
 {
-	if (begin < 0 || end >= curr_view->list_rows || begin > end)
+	if (begin < 0 || end >= view->list_rows || begin > end)
 	{
 		ui_sb_errf("Invalid range: [%i, %i]!", begin, end);
 		return 1;
 	}
 
-	char *error;
+	char *error = NULL;
 	matchers_t *const ms =
 		matchers_alloc(pattern, pattern, 0, 1, hists_search_last(), &error);
 	if(ms == NULL)
@@ -422,47 +422,30 @@ flist_sel_for_gcmd(view_t *view, const char pattern[], int drop, int flag, int b
 
 	flag = !!flag;
 	drop = !!drop;
-	if(drop) {
+	if(drop)
+	{
 		flist_sel_drop(view);
 	}
 
-	char file_path[PATH_MAX + 1] = {0};
+	char file_path[PATH_MAX + 1];
 	for(int i = begin; i <= end; ++i)
 	{
 		dir_entry_t *const entry = &view->dir_entry[i];
-		if(!drop && !entry->selected) {
+		if((!drop && !entry->selected) || is_parent_dir(entry->name))
+		{
 			continue;
 		}
 
-		get_full_path_of(entry, sizeof(file_path) - 1U, file_path);
-		int cond = (matchers_match(ms, file_path) ||
+		file_path[0] = '\0';
+		get_full_path_of(entry, sizeof(file_path), file_path);
+
+		const int cond = (matchers_match(ms, file_path) ||
 				(fentry_is_dir(entry) && matchers_match_dir(ms, file_path)));
 		if(cond == (drop == flag))
 		{
 			entry->selected = drop;
 			view->selected_files += (drop ? 1 : -1);
 		}
-		/**********************************
-		0,0: keep selected, unselect matched
-		0,1: keep selected, unselect unmatched
-		1,0: drop selected, select   unmatched
-		1,1: drop selected, select   matched
-		if(matchers_match(ms, file_path) ||
-				(fentry_is_dir(entry) && matchers_match_dir(ms, file_path)))
-		{
-			if (drop == flag) {
-				entry->selected = drop;
-				view->selected_files += (drop ? 1 : -1)
-			}
-		}
-		else
-		{
-			if (drop == !flag) {
-				entry->selected = drop;
-				view->selected_files += (drop ? 1 : -1)
-			}
-		}
-		**********************************/
 	}
 
 	matchers_free(ms);

@@ -947,7 +947,7 @@ compare_ratings(const dir_entry_t *f, const dir_entry_t *s)
 		return (sstar > fstar) - (sstar < fstar);
 	}
 
-	return strcmp(spath, fpath);
+	return strcasecmp(fpath, spath);
 }
 //add by sim1: --------------------------------------------
 

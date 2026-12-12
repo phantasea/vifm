@@ -329,18 +329,16 @@ marks_goto(view_t *view, char name)
 static void
 set_next_fixed_mark(char mark)
 {
-	for (int i = 0; i < sizeof(fixed_marks); i++)
+	if (mark == '\0' || strchr(fixed_marks, mark) != NULL)
 	{
-		if (fixed_marks[i] == mark)
-		{
-			return;
-		}
+		return;
+	}
 
-		if (fixed_marks[i] == '\0')
-		{
-			fixed_marks[i] = mark;
-			return;
-		}
+	size_t len = strlen(fixed_marks);
+	if (len < sizeof(fixed_marks) - 1)
+	{
+		fixed_marks[len] = mark;
+		fixed_marks[len + 1] = '\0';
 	}
 }
 

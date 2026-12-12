@@ -139,6 +139,7 @@ WINDOW *error_win;
 WINDOW *tab_line;
 
 //add by sim1
+#define PANE_TAG_LEN 3
 char sys_time[64] = {0};
 
 static WINDOW *mtop_line;
@@ -2608,14 +2609,6 @@ static void
 print_view_title(const view_t *view, int active_view, char title[])
 {
 	char *ellipsis;
-	//add by sim1 *******************************
-	char hostname[HOST_NAME_MAX] = {0};
-	char username[LOGIN_NAME_MAX] = {0};
-	char buf[PATH_MAX + 1] = {0};
-	int  ret = 0;
-	int  pane_tag_len = 3;
-	int  ellipsis_len = 0;
-	//add by sim1 *******************************
 
 	const size_t title_width = getmaxx(view->title);
 	if(title_width == (size_t)-1)
@@ -2623,23 +2616,26 @@ print_view_title(const view_t *view, int active_view, char title[])
 		return;
 	}
 
-	//add by sim1 *******************************
-	ellipsis_len = title_width;
+	//add by sim1:
+	int ellipsis_len = title_width;
 	if (!middle_border_is_visible())
 	{
-		ellipsis_len -= pane_tag_len;
+		ellipsis_len -= PANE_TAG_LEN;
 	}
-	//add by sim1 *******************************
 
 	werase(view->title);
 
-	//mod by sim1 *******************************
-	ret = gethostname(hostname, HOST_NAME_MAX);
+	//mod by sim1:
+	char hostname[HOST_NAME_MAX];
+	hostname[0] = '\0';
+	int ret = gethostname(hostname, HOST_NAME_MAX);
 	if (ret)
 	{
 		strcpy(hostname, "sopheauX");
 	}
 
+	char username[LOGIN_NAME_MAX];
+	username[0] = '\0';
 	ret = getlogin_r(username, LOGIN_NAME_MAX);
 	if (ret)
 	{
@@ -2669,16 +2665,17 @@ print_view_title(const view_t *view, int active_view, char title[])
 		         : right_ellipsis(title, ellipsis_len, curr_stats.ellipsis);
 	}
 
+	char buf[PATH_MAX + 1];
+	buf[0] = '\0';
 	snprintf(buf, sizeof(buf), "%s@%s:%s", username, hostname, ellipsis);
 	wprint(view->title, buf);
 
-	//add by sim1: tag shown at the right-most title bar
+	//add by sim1:
 	if (!middle_border_is_visible())
 	{
-		mvwaddstr(view->title, 0, (title_width - pane_tag_len),
+		mvwaddstr(view->title, 0, (title_width - PANE_TAG_LEN),
 				view == &lwin ? cfg.pane_one_tag : cfg.pane_two_tag);
 	}
-	//mod by sim1 *******************************
 
 	free(ellipsis);
 }
