@@ -139,6 +139,7 @@ static DA_INSTANCE(gtabs);
 static int current_gtab;
 /* Index of last global tab */
 static int last_gtab;  //add by sim1
+extern void update_sel_stat();  //add by sim1
 /* Id number to use on creation of a new tab (global or pane). */
 unsigned int next_tab_id = 1;
 
@@ -387,6 +388,7 @@ tabs_goto_pane(int idx)
 	restore_view(curr_view, &ptabs->tabs[idx]->view);
 	assign_preview(&curr_stats.preview, &ptabs->tabs[idx]->preview);
 
+	update_sel_stat();             //add by sim1
 	ptabs->last = ptabs->current;  //add by sim1
 	ptabs->current = idx;
 
@@ -465,6 +467,7 @@ tabs_goto_global(int idx)
 	}
 	assign_preview(&curr_stats.preview, &new_gtab->preview);
 
+	update_sel_stat();         //add by sim1
 	last_gtab = current_gtab;  //add by sim1
 	current_gtab = idx;
 

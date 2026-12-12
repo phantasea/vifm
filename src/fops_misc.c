@@ -1069,7 +1069,7 @@ fops_mkdirs(view_t *view, int at, char **names, int count, int create_parent)
 			fops_get_cancellation_suffix());
 
 	fops_free_ops(ops);
-	return 0;  //mod by sim1
+	return 0;  //mod by sim1: for cdaftermkdir
 }
 
 int
@@ -1164,12 +1164,13 @@ go_to_first_file(view_t *view, char *names[], int count)
 {
 	load_dir_list(view, 1);
 
-	int i;
-	for(i = 0; i < view->list_rows; ++i)
+	for(int i = 0; i < view->list_rows; ++i)
 	{
 		if(is_in_string_array(names, count, view->dir_entry[i].name))
 		{
 			view->list_pos = i;
+			//add by sim1: for touch/mkdir
+			flist_record_last_op_path(view->dir_entry[i].origin, view->dir_entry[i].name);
 			break;
 		}
 	}

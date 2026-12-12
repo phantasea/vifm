@@ -201,6 +201,82 @@ static int add_directory_leaf(view_t *view, const char path[], int parent_pos);
 static int init_parent_entry(view_t *view, dir_entry_t *entry,
 		const char path[]);
 
+//add by sim1: +++++++++++++++++++++++++++++++++++++++++++++
+static char last_op_path[PATH_MAX + 1];
+
+void
+flist_record_last_op_path(const char *dir, const char *name)
+{
+	if (dir == NULL || dir[0] == '\0'
+			|| name == NULL || name[0] == '\0')
+	{
+		return;
+	}
+
+	build_path(last_op_path, sizeof(last_op_path), dir, name);
+}
+
+void
+flist_record_last_op_full(const char *full_path)
+{
+	if (full_path == NULL || full_path[0] == '\0')
+	{
+		return;
+	}
+
+	copy_str(last_op_path, sizeof(last_op_path), full_path);
+}
+
+int
+flist_goto_last_op(view_t *view)
+{
+	if (last_op_path[0] == '\0')
+	{
+		ui_sb_msg("No recent file ops performed!");
+		return 1;
+	}
+
+	char dir[PATH_MAX + 1];
+	copy_str(dir, sizeof(dir), last_op_path);
+
+	char *const slash = strrchr(dir, '/');
+	if (slash == NULL)
+	{
+		return 1;
+	}
+
+	const char *const name = slash + 1;
+	if (slash == dir)
+	{
+		dir[1] = '\0';
+	}
+	else
+	{
+		*slash = '\0';
+	}
+
+	if (!paths_are_equal(flist_get_dir(view), dir))
+	{
+		if (cd(view, flist_get_dir(view), dir) != 0)
+		{
+			ui_sb_errf("Cannot open directory: %s", dir);
+			return 1;
+		}
+		load_dir_list(view, 1);
+	}
+
+	const int pos = fpos_find_by_name(view, name);
+	if (pos >= 0)
+	{
+		fpos_set_pos(view, pos);
+		return 0;
+	}
+
+	ui_sb_msgf("Jumped to directory of \"%s\"", name);
+	return 0;
+}
+//add by sim1: ---------------------------------------------
+
 void
 init_filelists(void)
 {

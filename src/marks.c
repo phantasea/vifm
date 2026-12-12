@@ -356,6 +356,12 @@ navigate_to_mark(view_t *view, char name)
 {
 	const mark_t *const mark = get_mark_by_name(view, name);
 
+	//add by sim1 *************
+	if (name == '.')
+	{
+		return flist_goto_last_op(view);
+	}
+
 	if(is_mark_valid(mark))
 	{
 		if(!cfg_ch_pos_on(CHPOS_DIRMARK) || flist_custom_active(view) ||
