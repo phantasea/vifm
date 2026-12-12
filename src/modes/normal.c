@@ -254,8 +254,8 @@ static void handle_mouse_event(key_info_t key_info, keys_info_t *keys_info);
 //add by sim1 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
 static int g_sel_type = 0;
 static int g_sel_stat = 0;
-static int sel_continous(view_t *view, int *init, int *last);
-static int sel_blocks(view_t *view, int init[], int last[]);
+static int sel_continuous(view_t *view, int *init, int *last);
+static int sel_blocks(view_t *view, int init[], int last[], int max_blocks);
 
 void update_sel_stat();
 static void update_ui(view_t *view);
@@ -1364,77 +1364,84 @@ cmd_U(key_info_t key_info, keys_info_t *keys_info)
 
 //function algorithm from google AI
 static int
-sel_continous(view_t *view, int *init, int *last)
+sel_continuous(view_t *view, int *init, int *last)
 {
-	int bnum = 0;
-	int prev = 0;
-	int curr = 0;
-	int sels = 0;
-
 	if (view->selected_files == 0) {
 		return 0;
 	}
 
-	*init = 0;
-	*last = 0;
-
-	for (int i = 0; i < view->list_rows; ++i) {
-		curr = view->dir_entry[i].selected;
-		if (curr) {
-			if (!prev) {
-				bnum++;
-				if (bnum > 1) {
-					return 2;
-				}
-
-				*init = i;
-			}
-			*last = i;
-
-			sels++;
-			if (sels >= view->selected_files) {
-				break;
-			}
+	int begin = -1;
+	for (int i = 0; i < view->list_rows; ++i)
+	{
+		if (view->dir_entry[i].selected)
+		{
+			begin = i;
+			break;
 		}
-		prev = curr;
 	}
 
-	//return TRUE if exactly one contiguous block was found
-	return (bnum == 1);
+	if (begin < 0)
+	{
+		return 0;
+	}
+
+	int end = begin;
+	while (end + 1 < view->list_rows && view->dir_entry[end + 1].selected)
+	{
+		end++;
+	}
+
+	if (init != NULL) *init = begin;
+	if (last != NULL) *last = end;
+
+	const int first_block_len = end - begin + 1;
+	return (first_block_len == view->selected_files) ? 1 : 2;
 }
 
 static int
-sel_blocks(view_t *view, int init[], int last[])
+sel_blocks(view_t *view, int init[], int last[], int max_blocks)
 {
-	int all_rows = view->list_rows;
-	int all_sels = view->selected_files;
-	if (all_sels == 0 || all_sels > all_rows) {
+	if (init == NULL || last == NULL || max_blocks <= 0)
+	{
+		return 0;
+	}
+
+	const int all_rows = view->list_rows;
+	const int all_sels = view->selected_files;
+	if (all_sels == 0 || all_sels > all_rows)
+	{
 		return 0;
 	}
 
 	int bnum = 0;
 	int prev = 0;
 	int sels = 0;
-	for (int i = 0; i < all_rows; ++i) {
-		if (view->dir_entry[i].selected) {
-			if (!prev) {
+	for (int i = 0; i < all_rows; ++i)
+	{
+		if (view->dir_entry[i].selected)
+		{
+			if (!prev)
+			{
+				if (bnum >= max_blocks)
+				{
+					break;
+				}
+
 				init[bnum] = i;
 				prev = 1;
 			}
 
 			sels++;
-			if (sels >= view->selected_files) {
-				last[bnum] = i;
-				bnum++;
+			if (sels >= all_sels)
+			{
+				last[bnum++] = i;
 				return bnum;
 			}
 		}
-		else {
-			if (prev) {
-				last[bnum] = i-1;
-				bnum++;
-				prev = 0;
-			}
+		else if (prev)
+		{
+			last[bnum++] = i-1;
+			prev = 0;
 		}
 	}
 
@@ -1454,64 +1461,56 @@ update_ui(view_t *view)
 	ui_ruler_update(view, 1);
 }
 
-/* continous selection boundary switch */
+/* toggle boundary only for the 1st block */
 static void
 cmd_O(key_info_t key_info, keys_info_t *keys_info)
 {
+	static const view_t *last_view = NULL;
 	static int sel_stat = 0;
-	static int pos_curr = 0;
 	static int pos_init = 0;
 	static int pos_last = 0;
 
-	if (curr_view->selected_files == 0) {
+	if (curr_view->selected_files == 0)
+	{
 		cmd_zO(key_info, keys_info);
 		return;
 	}
 
-	if (sel_stat == 0 || sel_stat != g_sel_stat) {
-		sel_stat = g_sel_stat;
-		pos_init = 0;
-		pos_last = 0;
-
-		int blocks = sel_continous(curr_view, &pos_init, &pos_last);
-		if (blocks == 0) {
-			ui_sb_msg("No any file is selected!");
-			curr_stats.save_msg = 1;
-			return;
-		}
-		else if (blocks > 1) {
-			ui_sb_msg("More than one selection block!");
-			curr_stats.save_msg = 1;
-		}
-	}
-
-	//only switch boundary of the top selection block
-	pos_curr = curr_view->list_pos;
-	if (pos_last == pos_init && pos_curr == pos_init) {
+	if (curr_view->selected_files == 1)
+	{
 		ui_sb_msg("Only one file selected!");
 		curr_stats.save_msg = 1;
 		return;
 	}
 
-	if (pos_curr == pos_last) {
-		curr_view->list_pos = pos_init;
-	}
-	else {
-		curr_view->list_pos = pos_last;
+	if (last_view != curr_view || sel_stat == 0 || sel_stat != g_sel_stat)
+	{
+		last_view = curr_view;
+		sel_stat = g_sel_stat;
+		pos_init = 0;
+		pos_last = 0;
+
+		if (sel_continuous(curr_view, &pos_init, &pos_last) != 1)
+		{
+			ui_sb_msg("Multiple blocks selected!");
+			curr_stats.save_msg = 1;
+		}
 	}
 
+	curr_view->list_pos = (curr_view->list_pos == pos_last) ? pos_init : pos_last;
 	update_ui(curr_view);
 }
 
-/* cycle thru several selections' boundaries */
+/* cycle thru several sel blocks' boundaries */
 static void
 cmd_gO(key_info_t key_info, keys_info_t *keys_info)
 {
+	static const view_t *last_view = NULL;
 	static int cyc_indx = 0;
 	static int sel_stat = 0;
 	static int sels = 0;
-	static int init[64] = {0};
-	static int last[64] = {0};
+	static int init[64];
+	static int last[64];
 
 	//cancle all filters
 	if (curr_view->selected_files == 0) {
@@ -1519,41 +1518,39 @@ cmd_gO(key_info_t key_info, keys_info_t *keys_info)
 		return;
 	}
 
-	if (sel_stat == 0 || sel_stat != g_sel_stat) {
-		sel_stat = g_sel_stat;
-		memset(init, 0, sizeof(init));
-		memset(last, 0, sizeof(last));
+	if (curr_view->selected_files == 1)
+	{
+		ui_sb_msg("Only one file selected!");
+		curr_stats.save_msg = 1;
+		return;
+	}
 
-		sels = sel_blocks(curr_view, init, last);
-		if (sels == 0) {
+	if (last_view != curr_view || sel_stat == 0 || sel_stat != g_sel_stat)
+	{
+		const int cnt = sel_blocks(curr_view, init, last, (int)ARRAY_LEN(init));
+		if (cnt <= 0) {
 			ui_sb_msg("No any file is selected!");
 			curr_stats.save_msg = 1;
 			return;
 		}
 
+		sels = cnt;
+		last_view = curr_view;
+		sel_stat = g_sel_stat;
 		cyc_indx = sels - 1;
 	}
 
 	int *curr = &curr_view->list_pos;
-	if (sels == 1 && last[0] == init[0] && *curr == init[0]) {
-		ui_sb_msg("Only one file is selected!");
-		curr_stats.save_msg = 1;
-		return;
+	if (*curr == last[cyc_indx] && init[cyc_indx] != last[cyc_indx])
+	{
+		*curr = init[cyc_indx];
 	}
-
-	if (*curr == last[cyc_indx]) {
-		if (init[cyc_indx] == last[cyc_indx]) {
+	else
+	{
+		if (*curr == last[cyc_indx] || *curr == init[cyc_indx])
+		{
 			cyc_indx = (cyc_indx + sels - 1) % sels;
-			*curr = last[cyc_indx];
-		} else {
-			*curr = init[cyc_indx];
 		}
-	}
-	else if (*curr == init[cyc_indx]) {
-		cyc_indx = (cyc_indx + sels - 1) % sels;
-		*curr = last[cyc_indx];
-	}
-	else {
 		*curr = last[cyc_indx];
 	}
 
@@ -2496,8 +2493,7 @@ cmd_zS(key_info_t key_info, keys_info_t *keys_info)
 	filter_nonratings(curr_view);
 	curr_view->local_filter.filter.filter_nonratings = TRUE;
 }
-
-//=================================================
+//mod by sim1 -------------------------------------
 
 /* Toggle dot files visibility. */
 static void

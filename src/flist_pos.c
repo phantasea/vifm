@@ -461,11 +461,6 @@ fpos_find_group(const view_t *view, int next)
 		pmatch = get_group_match(&view->primary_group, pentry->name);
 	}
 
-	//add by sim1 ------
-	char full[PATH_MAX];
-	int nstars, pstars;
-	//add by sim1 ------
-
 	while(pos > lb && pos < ub)
 	{
 		dir_entry_t *nentry;
@@ -571,18 +566,27 @@ fpos_find_group(const view_t *view, int next)
 					return pos;
 				}
 				break;
-			//add by sim1 ---------------------
+			//add by sim1 +++++++++++++++++++++
 			case SK_BY_RATING:
+			{
+				if (get_rating_list() == NULL) break;
+
+				char full[PATH_MAX + 1];
+				full[0] = '\0';
 				get_full_path_of(nentry, sizeof(full), full);
-				nstars = get_rating_star(full);
+				const int nstars = get_rating_star(full);
+
+				full[0] = '\0';
 				get_full_path_of(pentry, sizeof(full), full);
-				pstars = get_rating_star(full);
+				const int pstars = get_rating_star(full);
+
 				if (nstars != pstars)
 				{
 					return pos;
 				}
 				break;
-				//add by sim1 ---------------------
+			}
+				//add by sim1 -------------------
 #ifndef _WIN32
 			case SK_BY_GROUP_NAME:
 			case SK_BY_GROUP_ID:
@@ -671,33 +675,25 @@ fpos_find_dir_group(const view_t *view, int next)
 int
 fpos_find_boundary(const view_t *view, int same)
 {
-	int pos = view->list_pos;
-	dir_entry_t *pentry = &view->dir_entry[pos];
-	int is_dir = fentry_is_dir(pentry);
-	if (is_dir)
+	const int start_is_dir = !!fentry_is_dir(&view->dir_entry[view->list_pos]);
+	const int pos = fpos_find_dir_group(view, start_is_dir);
+	if (pos < 0 || pos >= view->list_rows)
 	{
-		pos = fpos_find_dir_group(view, 1);
-		pentry = &view->dir_entry[pos];
-		is_dir = fentry_is_dir(pentry);
-		if (same) {
-			return is_dir ? pos : (pos-1);
-		}
-		else {
-			return is_dir ? -1 : pos;
-		}
+		return -1;
 	}
-	else
+
+	const int end_is_dir = !!fentry_is_dir(&view->dir_entry[pos]);
+	if (end_is_dir == start_is_dir)
 	{
-		pos = fpos_find_dir_group(view, 0);
-		pentry = &view->dir_entry[pos];
-		is_dir = fentry_is_dir(pentry);
-		if (same) {
-			return is_dir ? (pos+1) : pos;
-		}
-		else {
-			return is_dir ? pos : -1;
-		}
+		return same ? pos : -1;
 	}
+
+	if (!same)
+	{
+		return pos;
+	}
+
+	return start_is_dir ? (pos - 1) : (pos + 1);
 }
 
 int

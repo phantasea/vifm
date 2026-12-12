@@ -1262,10 +1262,8 @@ update_marks(view_t *view)
 	delta = upwards_range ? +1 : -1;
 
 	//mod by sim1
-	/************
-	start_mark = upwards_range ? '<' : '>';
-	end_mark = upwards_range ? '>' : '<';
-	************/
+	//start_mark = upwards_range ? '<' : '>';
+	//end_mark = upwards_range ? '>' : '<';
 	start_mark = '<';
 	end_mark = '>';
 

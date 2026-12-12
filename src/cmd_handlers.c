@@ -2685,34 +2685,28 @@ filter_cmd(const cmd_info_t *cmd_info)
 }
 
 /* Updates filters of the view. */
-static int
+static int  //mod by sim1
 update_filter(view_t *view, const cmd_info_t *cmd_info)
 {
-	const char *fallback = hists_search_last();
-
-	if(cmd_info->argc == 0)
+	if (cmd_info->argc == 0 && cmd_info->emark)
 	{
-		if(cmd_info->emark)
-		{
-			filters_invert(view);
-			return 0;
-		}
-
-		/* When no arguments are provided, we don't want to fall back to last
-		 * history entry. */
-		fallback = "";
+		filters_invert(view);
+		return 0;
 	}
 
-	//mod by sim1
+	/* Only query search history when arguments are provided */
+	const char *const fallback = (cmd_info->argc != 0) ? hists_search_last() : "";
+	const int invert = get_filter_inversion_state(cmd_info);
+
 	if (view->prev_config_filter != NULL) {
 		if (cmd_info->argc != 0) {
-			return set_view_filter_cfg(view, cmd_info->args, fallback, get_filter_inversion_state(cmd_info)) != 0;
+			return set_view_filter_cfg(view, cmd_info->args, fallback, invert) != 0;
 		}
 
-		return set_view_filter(view, view->prev_config_filter, fallback, get_filter_inversion_state(cmd_info)) != 0;
+		return set_view_filter(view, view->prev_config_filter, fallback, invert) != 0;
 	}
 
-	return set_view_filter(view, cmd_info->args, fallback, get_filter_inversion_state(cmd_info)) != 0;
+	return set_view_filter(view, cmd_info->args, fallback, invert) != 0;
 }
 
 /* Displays state of all filters on the status bar. */
@@ -2819,7 +2813,7 @@ set_view_filter_cfg(view_t *view, const char filter[], const char fallback[], in
 		cfg_filter = extend_string(cfg_filter, "/", &cfg_len);
 	}
 
-	char *error;
+	char *error = NULL;
 	matcher_t *const matcher = matcher_alloc(cfg_filter, FILTER_DEF_CASE_SENSITIVITY, ME_DEF_REGEX, fallback, &error);
 
 	//ui_sb_errf("=%s, =%s", new_filter, cfg_filter);
@@ -5329,24 +5323,12 @@ tabprevious_cmd(const cmd_info_t *cmd_info)
 static int
 touch_cmd(const cmd_info_t *cmd_info)
 {
-	if (cmd_info->argc == 1)
-	{
-		const int at = get_at(curr_view, cmd_info);
-		const char *const arg = cmd_info->argv[0];
-		const size_t len = strlen(arg);
-		if (len > 0 && arg[len - 1] == '/')
-		{
-	    return fops_mkdirs(curr_view, at, cmd_info->argv, 1, 1) != 0;
-		}
-
-		return fops_mkfiles(curr_view, at, cmd_info->argv, 1) != 0;
-	}
-
 	char *dirs[16];
 	char *files[16];
 	int ndirs = 0;
 	int nfiles = 0;
 
+	const int at = get_at(curr_view, cmd_info);
 	const int max = MIN(cmd_info->argc, (int)ARRAY_LEN(dirs));
 	for (int i = 0; i < max; ++i)
 	{
@@ -5362,7 +5344,6 @@ touch_cmd(const cmd_info_t *cmd_info)
 		}
 	}
 
-	const int at = get_at(curr_view, cmd_info);
 	int ret = 0;
 
 	if (ndirs > 0)
@@ -6354,21 +6335,15 @@ vglobal_cmd(const cmd_info_t *cmd_info)
 static int
 global_handler(const cmd_info_t *cmd_info, int invert)
 {
-	int select = 0;
-	if (curr_view->selected_files > 0)
-	{
-		select = 1;
-	}
-
+	const int select = (curr_view->selected_files > 0);
 	if (select && (cmd_info->begin != NOT_DEF))
 	{
 		ui_sb_err("Range not allowed for g/v selmode!");
 		return 1;
 	}
 
-	char selpat[strlen(cmd_info->argv[0]) + 3];
-	memset(selpat, 0, sizeof(selpat));
-	snprintf(selpat, sizeof(selpat), "/%s/", cmd_info->argv[0]);
+	char *selpat = format_str("/%s/", cmd_info->argv[0]);
+	if (selpat == NULL) return 1;
 
 	int begin = 0;
 	int end = curr_view->list_rows - 1;
@@ -6378,12 +6353,13 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		end = cmd_info->end;
 	}
 
-	int error = flist_sel_for_gcmd(curr_view, selpat, !select, !invert, begin, end);
+	const int error = flist_sel_for_gcmd(curr_view, selpat, !select, !invert, begin, end);
+	free(selpat);
 	if (error) {
 		return error;
 	}
 
-	int sels = curr_view->selected_files;
+	const int sels = curr_view->selected_files;
 	if (sels <= 0 || sels >= curr_view->list_rows)
 	{
 		ui_sb_msgf("%s matched for cmd: %s",
@@ -6391,21 +6367,26 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		return 1;
 	}
 
-	int argc = cmd_info->argc;
-	char subcmd[64] = {0};
-	int offset = 0;
+	const int argc = cmd_info->argc;
+	if (argc == 1)
+	{
+		return subcmd_exec("print");
+	}
+
+	char subcmd[64];
+	size_t offset = 0;
 	for (int i = 1; i < argc; i++)
 	{
 		offset += snprintf(subcmd + offset, sizeof(subcmd) - offset,
 				"%s%s", cmd_info->argv[i], (i < argc - 1) ? " " : "");
-		if (offset >= (int)sizeof(subcmd))
+		if (offset >= sizeof(subcmd))
 		{
 			ui_sb_err("subcmd is too long (>=64)!");
 			return 1;
 		}
 	}
 
-	return subcmd_exec(argc > 1 ? subcmd : "print");
+	return subcmd_exec(subcmd);
 }
 
 static int
@@ -6619,30 +6600,22 @@ abslink_cmd(const cmd_info_t *cmd_info)
 static int
 symlink_cmd(const cmd_info_t *cmd_info)
 {
-	dir_entry_t *entry = NULL;
-	entry = get_current_entry(curr_view);
-	if (entry == NULL)
+	const int sels = curr_view->selected_files;
+	if (sels == 0)
 	{
-		return 1;
-	}
+		const dir_entry_t *const entry = get_current_entry(curr_view);
+		if (entry == NULL) {
+			return 1;
+		}
 
-	if (curr_view->selected_files == 0)
-	{
-		if (entry->type == FT_LINK)
-		{
-			return chglink_cmd(cmd_info);
-		}
-		else
-		{
-			return abslink_cmd(cmd_info);
-		}
+		return (entry->type == FT_LINK) ? chglink_cmd(cmd_info) : abslink_cmd(cmd_info);
 	}
 
 	int nonlinks = 0;
 	int symlinks = 0;
-	for (int i = 0; i < curr_view->list_rows; ++i)
+	for (int i = 0; i < curr_view->list_rows && (symlinks + nonlinks) < sels; ++i)
 	{
-		entry = &curr_view->dir_entry[i];
+		const dir_entry_t *const entry = &curr_view->dir_entry[i];
 		if (!entry->selected)
 		{
 			continue;
@@ -6656,20 +6629,15 @@ symlink_cmd(const cmd_info_t *cmd_info)
 		{
 			nonlinks++;
 		}
+
+		if (symlinks > 0 && nonlinks > 0)
+		{
+			ui_sb_msg("Cancelled: mixed symlinks and nonlinks!");
+			return 1;
+		}
 	}
 
-	if (curr_view->selected_files == symlinks)
-	{
-		return chglink_cmd(cmd_info);
-	}
-
-	if (curr_view->selected_files == nonlinks)
-	{
-		return abslink_cmd(cmd_info);
-	}
-
-	ui_sb_msgf("Cancelled: symlinks=%i, nonlinks=%i!", symlinks, nonlinks);
-	return 1;
+	return (symlinks > 0) ? chglink_cmd(cmd_info) : abslink_cmd(cmd_info);
 }
 
 static int
@@ -6684,14 +6652,10 @@ putlink_cmd(const cmd_info_t *cmd_info)
 static int
 boundary_cmd(const cmd_info_t *cmd_info)
 {
-	int same = 1;
-	if (cmd_info->emark)
-	{
-		same = 0;
-	}
+	const int same = !cmd_info->emark;
 
 	//find the same/diff dir|file boundary
-	int pos = fpos_find_boundary(curr_view, same);
+	const int pos = fpos_find_boundary(curr_view, same);
 	if (pos < 0) {
 		ui_sb_msgf("No diff boundary for only dirs or files!");
 		return 1;
