@@ -3586,36 +3586,28 @@ handle_mouse_event(key_info_t key_info, keys_info_t *keys_info)
 }
 
 //add by sim1: +++++++++++++++++++
+//only for ASCII chars moving
 void move_cursor_backward(int len)
 {
-	if (input_stat.index <= 0 || len <= 0) {
+	if (input_stat.index <= 0 || len <= 0)
+	{
 		return;
 	}
 
-	input_stat.curs_pos -= len;
-	if (input_stat.curs_pos < 1) {
-		input_stat.curs_pos = 1;
-	}
-
-	input_stat.index -= len;
-	if (input_stat.index < 0) {
-		input_stat.index = 0;
-	}
+	const int step = MIN(len, input_stat.index);
+	input_stat.index -= step;
+	input_stat.curs_pos = MAX(1, input_stat.curs_pos - step);
 
 	update_cursor();
 }
 
+//only for ASCII chars reposition
 void set_cursor_pos(int pos)
 {
-	if (pos < 1) {
-		pos = 1;
-	}
-	else if(pos > input_stat.len + 1) {
-		pos = input_stat.len + 1;
-	}
+	const int fixed_pos = MIN(MAX(1, pos), input_stat.len + 1);
 
-	input_stat.index = pos - 1;
-	input_stat.curs_pos = pos;
+	input_stat.index = fixed_pos - 1;
+	input_stat.curs_pos = fixed_pos;
 
 	update_cursor();
 }

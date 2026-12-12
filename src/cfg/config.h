@@ -396,7 +396,6 @@ typedef struct config_t
 	//add by sim1 ************************************************
 	int prefer_vsplit;       /* whether prefer vsplit */
 	int max_undo_tabs;       /* max number for undo tabs */
-	int preview_max_size;    /* max file size(kB) for preview */
 	int redo_last_cmd_cfm;   /* if confirm before redo last cmd */
 	char *top_mid_filler;    /* top middle border filler */
 	char *bot_mid_filler;    /* cmdline/statusbar middle filler */

@@ -51,7 +51,7 @@ static int multiline_status_bar;
 /* Whether status bar is currently in a locked state. */
 static int is_locked;
 
-//add by sim1 *******************************************
+//add by sim1 *****
 void ui_sb_reinit()
 {
 	waddstr(status_bar, curr_view == &lwin ? cfg.sbar_one_tag : cfg.sbar_two_tag);
@@ -62,23 +62,19 @@ void ui_sb_reinit()
 		waddstr(status_bar, cfg.systime_suffix);
 	}
 
-	if (!cfg.flexible_splitter) {
-		return;
-	}
-
-	if (!strlen(cfg.bot_mid_filler)) {
-		return;
-	}
-
-	char mid_str[8] = "";
-	int max_width = getmaxx(stdscr);
-	int mid_width = 2 - max_width%2;
-	for (int i = 0; i < mid_width; ++i)
+	if (!cfg.flexible_splitter ||
+			cfg.bot_mid_filler == NULL || cfg.bot_mid_filler[0] == '\0')
 	{
-		strcat(mid_str, cfg.bot_mid_filler);
+		return;
 	}
 
-	int start_pos = max_width/2 - (max_width%2 ? 0 : 1);
+	const int max_width = getmaxx(stdscr);
+	const int even = ((max_width % 2) == 0);
+	char mid_str[12];
+	snprintf(mid_str, sizeof(mid_str), "%s%s",
+					cfg.bot_mid_filler, even ? cfg.bot_mid_filler : "");
+
+	const int start_pos = (max_width - 1) / 2;
 	mvwaddstr(status_bar, 0, start_pos, mid_str);
 }
 
@@ -91,8 +87,7 @@ ui_sb_clear(void)
 	wresize(status_bar, 1, getmaxx(stdscr) - FIELDS_WIDTH());
 	mvwin(status_bar, getmaxy(stdscr) - 1, 0);
 
-	//add by sim1
-	ui_sb_reinit();
+	ui_sb_reinit();  //add by sim1
 
 	wnoutrefresh(status_bar);
 
@@ -364,7 +359,7 @@ truncate_with_ellipsis(const char msg[], size_t width, char buffer[])
 	strncpy(buffer, msg, left);
 	strcpy(buffer + left, curr_stats.ellipsis);
 	strcat(buffer + left, msg + right);
-	//assert(utf8_strsw(buffer) == width);  //del by sim1: exit for chinese chars
+	assert(utf8_strsw(buffer) == width);  //del by sim1: exit for chinese chars
 }
 
 int

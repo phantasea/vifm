@@ -125,25 +125,6 @@ static void fill_area(const preview_area_t *parea);
 /* Cached preview data for a single file entry. */
 static quickview_cache_t qv_cache;
 
-//add by sim1 for disabling to preview file which is too large
-int
-qv_file_is_too_large()
-{
-		const dir_entry_t *const curr = get_current_entry(curr_view);
-		if(fentry_is_fake(curr))
-		{
-			return 1;
-		}
-
-		if ((cfg.preview_max_size > 0) && (curr->size > cfg.preview_max_size*1000))
-		{
-			return 2;
-		}
-
-		return 0;
-}
-//************************************************************
-
 int
 qv_ensure_is_shown(void)
 {

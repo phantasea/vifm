@@ -213,8 +213,8 @@ name_filters_add_active(view_t *view)
 	return;
 }
 
-//add by sim1  --------------------------------------------
-void
+//add by sim1 ++++++++++++++++++++++++++++++++++++++++++++
+static void
 filter_files(view_t *view, iter_view_entry iter)
 {
 	filter_t filter;
@@ -222,7 +222,6 @@ filter_files(view_t *view, iter_view_entry iter)
 
 	flist_set_marking(view, 0);
 
-	/* Traverse items and update/create filter values. */
 	dir_entry_t *entry = NULL;
 	while (iter(view, &entry))
 	{
@@ -239,7 +238,6 @@ filter_files(view_t *view, iter_view_entry iter)
 		(void)filter_append(&filter, name);
 	}
 
-	/* Even current file might be unavailable for filtering.  In this case, just do nothing. */
 	if (filter_is_empty(&filter))
 	{
 		filter_dispose(&filter);
@@ -254,13 +252,10 @@ filter_files(view_t *view, iter_view_entry iter)
 		return;
 	}
 
-	/* Update entry lists to remove entries that must be filtered out now.  No
-	 * view reload is needed. */
 	int filtered = zap_entries(view, view->dir_entry, &view->list_rows,
 			&is_newly_filtered, &filter, 0, 1);
 	if(flist_custom_active(view))
 	{
-		/* Name exclusion from a custom filter is not reversible. */
 		(void)zap_entries(view, view->custom.full.entries,
 				&view->custom.full.nentries, &is_newly_filtered, &filter, 1, 1);
 	}
@@ -278,36 +273,42 @@ filter_files(view_t *view, iter_view_entry iter)
 	return;
 }
 
-void filter_nonratings(view_t *view)
+void
+filter_nonratings(view_t *view)
 {
 	filter_files(view, iter_nonratings_entries);
 }
 
-void filter_nonsymlinks(view_t *view)
+void
+filter_nonsymlinks(view_t *view)
 {
 	filter_files(view, iter_nonsymlink_entries);
 }
 
-void filter_nondotfiles(view_t *view)
+void
+filter_nondotfiles(view_t *view)
 {
 	filter_files(view, iter_nondotfile_entries);
 }
 
-void filter_nondirectory(view_t *view)
+void
+filter_nondirectory(view_t *view)
 {
 	filter_files(view, iter_nondirectory_entries);
 }
 
-void filter_directorys(view_t *view)
+void
+filter_directorys(view_t *view)
 {
 	filter_files(view, iter_directory_entries);
 }
 
-void filter_selections(view_t *view)
+void
+filter_selections(view_t *view)
 {
 	filter_files(view, iter_selection_or_current);
 }
-//add by sim1  --------------------------------------------
+//add by sim1 --------------------------------------------
 
 /* zap_entries() filter to filter-out files that match filter passed in the
  * arg. */

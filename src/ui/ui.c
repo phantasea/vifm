@@ -2114,11 +2114,16 @@ void print_top_mid_filler(void)
 	ui_set_bg(mtop_line, &cfg.cs.color[TOP_MID_COLOR], cfg.cs.pair[TOP_MID_COLOR]);
 	werase(mtop_line);
 
-	char topmidstr[4] = {0};
-	for(int i = 0; i < getmaxx(mtop_line); ++i)
+	const int width = getmaxx(mtop_line);
+	if (width <= 0 || width > 2)
 	{
-		strcat(topmidstr, cfg.top_mid_filler);
+		return;
 	}
+
+	const char ch = (cfg.top_mid_filler != NULL && cfg.top_mid_filler[0] != '\0')
+								? cfg.top_mid_filler[0]
+								: ' ';
+	char topmidstr[4] = {ch, (width == 2) ? ch : '\0', '\0', '\0'};
 
 	wprint(mtop_line, topmidstr);
 	wnoutrefresh(mtop_line);

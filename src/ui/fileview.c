@@ -632,29 +632,29 @@ calculate_table_conf(view_t *view, size_t *count, size_t *width)
 static int
 calculate_number_width(const view_t *view, int list_length, int width)
 {
-	if(ui_view_displays_numbers(view))
+	if(!ui_view_displays_numbers(view))
 	{
-		//mod by sim1: line number DIY
-		int digit_count = 0;
-		if (view->num_type == NT_REL) {
-			digit_count = count_digits(list_length - 1);
-			if (digit_count > 2) {
-				digit_count = 2;
-			}
-		} else {
-			if (view->num_type == NT_MIX) {
-				list_length = fpos_get_bottom_pos(view) + 1;
-			}
-
-			digit_count = count_digits(list_length);
-		}
-
-		const int min = view->num_width;
-		const int useable_width = width - (cfg.extra_padding ? 2 : 0);
-		return MIN(MAX(1 + digit_count, min), useable_width);
+		return 0;
 	}
 
-	return 0;
+	//mod by sim1: line number DIY *****************
+	int digit_count;
+	if (view->num_type == NT_REL)
+	{
+		digit_count = (list_length > 10) ? 2 : 1;
+	}
+	else
+	{
+		if (view->num_type == NT_MIX) {
+			list_length = fpos_get_bottom_pos(view) + 1;
+		}
+		digit_count = count_digits(list_length);
+	}
+	//mod by sim1: line number DIY *****************
+
+	const int min = view->num_width;
+	const int useable_width = width - (cfg.extra_padding ? 2 : 0);
+	return MIN(MAX(1 + digit_count, min), useable_width);
 }
 
 /* Counts number of digits in a number assuming that zero takes on digit.

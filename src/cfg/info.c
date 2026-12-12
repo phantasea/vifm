@@ -2402,7 +2402,6 @@ store_global_options(JSON_Object *root)
 	//add by sim1 **************************************************
 	append_dstr(options, format_str("%sprefervsplit", cfg.prefer_vsplit ? "" : "no"));
 	append_dstr(options, format_str("maxundotabs=%d", cfg.max_undo_tabs));
-	append_dstr(options, format_str("previewmaxsize=%d", cfg.preview_max_size));
 	append_dstr(options, format_str("topmidfiller=%s", cfg.top_mid_filler));
 	append_dstr(options, format_str("botmidfiller=%s", cfg.bot_mid_filler));
 	append_dstr(options, format_str("%sredolastcmdcfm", cfg.redo_last_cmd_cfm ? "" : "no"));

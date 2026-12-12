@@ -79,11 +79,10 @@ typedef struct
 	                            memory addresses. */
 	DA_INSTANCE_FIELD(tabs); /* Declarations to enable use of DA_* on tabs. */
 	int current;             /* Index of the current tab. */
-	//add by sim1 **************************************
+	//add by sim1:
 	int last;                /* Index of the last tab */
-	undo_tab_t *undo_tabs;
 	int last_closed_tabs;
-	//add by sim1 **************************************
+	undo_tab_t *undo_tabs;
 }
 pane_tabs_t;
 
@@ -357,21 +356,16 @@ tabs_goto_pane(int idx)
 {
 	pane_tabs_t *const ptabs = get_pane_tabs(curr_view);
 
+	//add by sim1: *****
+	if(idx < 0)
+	{
+		idx = ptabs->last;
+	}
+
 	if(ptabs->current == idx)
 	{
 		return;
 	}
-
-	//add by sim1 +++++++++++++++++++++++++++++++++++
-	if(idx < 0)
-	{
-		idx = ptabs->last;
-		if (idx == ptabs->current)
-		{
-			return;
-		}
-	}
-	//add by sim1 -----------------------------------
 
 	if(idx < 0 || idx >= (int)DA_SIZE(ptabs->tabs))
 	{
@@ -415,26 +409,22 @@ tabs_goto_pane(int idx)
 	}
 
 	(void)vifm_chdir(flist_get_dir(curr_view));
-
-	//add by sim1 for test
-	//ui_sb_msgf("tabs_goto_pane: curr=%d, last=%d, tabs=%d", ptabs->current, ptabs->last, (int)DA_SIZE(ptabs->tabs));
 }
 
 /* Switches to global tab specified by its index if the index is valid. */
 static void
 tabs_goto_global(int idx)
 {
-	if(current_gtab == idx)
-	{
-		return;
-	}
-
-	//add by sim1 +++++++++++++++++++++++++++++
+	//add by sim1: ***
 	if(idx < 0)
 	{
 		idx = last_gtab;
 	}
-	//add by sim1 -----------------------------
+
+	if(current_gtab == idx)
+	{
+		return;
+	}
 
 	if(idx < 0 || idx >= (int)DA_SIZE(gtabs))
 	{
@@ -581,11 +571,10 @@ tabs_close(void)
 			}
 			
 			//add by sim1 *************************************************
-			undo_tab_t *ptemp = (undo_tab_t *)malloc(sizeof(undo_tab_t));
+			undo_tab_t *ptemp = calloc(1, sizeof(*ptemp));
 			if (NULL != ptemp)
 			{
-				memset(ptemp, 0, sizeof(undo_tab_t));
-				strcpy(ptemp->path, (*ptab_ptr)->view.curr_dir);
+				copy_str(ptemp->path, sizeof(ptemp->path), (*ptab_ptr)->view.curr_dir);
 				update_string(&ptemp->name, (*ptab_ptr)->name);
 				ptemp->next_tab = ptabs->undo_tabs;
 				ptabs->undo_tabs = ptemp;
@@ -593,13 +582,17 @@ tabs_close(void)
 				if (ptabs->last_closed_tabs > cfg.max_undo_tabs)
 				{
 					ptemp = ptabs->undo_tabs;
-					for (int idx = 0; idx < cfg.max_undo_tabs - 1; idx++)
+					for (int idx = 0; idx < cfg.max_undo_tabs - 1 && ptemp->next_tab != NULL; idx++)
 					{
 						ptemp = ptemp->next_tab;
 					}
 
-					free(ptemp->next_tab);
-					ptemp->next_tab = NULL;
+					if (ptemp->next_tab != NULL)
+					{
+						free(ptemp->next_tab->name);
+						free(ptemp->next_tab);
+						ptemp->next_tab = NULL;
+					}
 
 					ptabs->last_closed_tabs--;
 				}
@@ -628,29 +621,21 @@ tabs_close(void)
 	}
 }
 
-//add by sim1
-//+++++++++++++++++++++++++++++++++++++++++++++++++
-void tabs_undo(int count)
+//add by sim1: *****
+void
+tabs_undo(int count)
 {
-	//tab undo is only supported for pane tabs
-	if(!cfg.pane_tabs)
-	{
-		return;
-	}
-
-	if (count <= 0)
+	if (!cfg.pane_tabs || count <= 0)
 	{
 		return;
 	}
 
 	pane_tabs_t *const ptabs = get_pane_tabs(curr_view);
-	if (ptabs->last_closed_tabs == 0)
+	if (ptabs == NULL || ptabs->last_closed_tabs == 0)
 	{
-		return;  //the ptabs->undo_tabs is NULL at present
+		return;
 	}
 
-	//ui_sb_msgf("count=%d, tabs=%d.", count, ptabs->last_closed_tabs);
-	//curr_stats.save_msg = 1;
 	if (count > ptabs->last_closed_tabs)
 	{
 		count = ptabs->last_closed_tabs;
@@ -659,7 +644,7 @@ void tabs_undo(int count)
 	for (int idx = 0; idx < count; idx++)
 	{
 		undo_tab_t *ptemp = ptabs->undo_tabs;
-		if ((ptemp == NULL) || (ptemp->path[0] == 0))
+		if (ptemp == NULL || ptemp->path[0] == '\0')
 		{
 			return;
 		}
@@ -670,6 +655,7 @@ void tabs_undo(int count)
 		}
 
 		ptabs->undo_tabs = ptemp->next_tab;
+		free(ptemp->name);
 		free(ptemp);
 
 		if (ptabs->last_closed_tabs > 0)
@@ -677,10 +663,7 @@ void tabs_undo(int count)
 			ptabs->last_closed_tabs--;
 		}
 	}
-
-	return;
 }
-//-------------------------------------------------
 
 /* Frees resources owned by a global tab. */
 static void

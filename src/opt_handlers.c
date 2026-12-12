@@ -265,7 +265,6 @@ static void wrapscan_handler(OPT_OP op, optval_t val);
 //add by sim1 ***********************************************
 static void prefervsplit_handler(OPT_OP op, optval_t val);
 static void maxundotabs_handler(OPT_OP op, optval_t val);
-static void previewmaxsize_handler(OPT_OP op, optval_t val);
 static void topmidfiller_handler(OPT_OP op, optval_t val);
 static void botmidfiller_handler(OPT_OP op, optval_t val);
 static void redolastcmdcfm_handler(OPT_OP op, optval_t val);
@@ -807,10 +806,6 @@ options[] = {
 	{ "maxundotabs", "mut", "max number for undo closed tabs",
 	  OPT_INT, 0, NULL, &maxundotabs_handler, NULL,
 	  { .ref.int_val = &cfg.max_undo_tabs },
-	},
-	{ "previewmaxsize", "pms", "max file size(kB) for preview",
-	  OPT_INT, 0, NULL, &previewmaxsize_handler, NULL,
-	  { .ref.int_val = &cfg.preview_max_size },
 	},
 	{ "topmidfiller", "tmf", "top middle border filler",
 	  OPT_STR, 0, NULL, &topmidfiller_handler, NULL,
@@ -4416,20 +4411,6 @@ maxundotabs_handler(OPT_OP op, optval_t val)
 	}
 
 	cfg.max_undo_tabs = val.int_val;
-}
-
-static void
-previewmaxsize_handler(OPT_OP op, optval_t val)
-{
-	if (val.int_val < 0)
-	{
-		vle_tb_append_linef(vle_err, "previewmaxsize=%d, must be non-negative!", val.int_val);
-		error = 1;
-		cfg.preview_max_size = 0;
-		return;
-	}
-
-	cfg.preview_max_size = val.int_val;
 }
 
 static void
