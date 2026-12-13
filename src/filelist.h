@@ -207,7 +207,6 @@ int iter_nonratings_entries(view_t *view, dir_entry_t **entry);
 
 int flist_goto_last_op(view_t *view);
 void flist_record_last_op_path(const char *dir, const char *name);
-void flist_record_last_op_full(const char *full_path);
 //add by sim1 -------
 
 /* Same as iter_selected_entries() function, but checks for marks. */

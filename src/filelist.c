@@ -216,17 +216,6 @@ flist_record_last_op_path(const char *dir, const char *name)
 	build_path(g_last_op_path, sizeof(g_last_op_path), dir, name);
 }
 
-void
-flist_record_last_op_full(const char *full_path)
-{
-	if (full_path == NULL || full_path[0] == '\0')
-	{
-		return;
-	}
-
-	copy_str(g_last_op_path, sizeof(g_last_op_path), full_path);
-}
-
 int
 flist_goto_last_op(view_t *view)
 {
@@ -242,6 +231,7 @@ flist_goto_last_op(view_t *view)
 	char *const slash = strrchr(dir, '/');
 	if (slash == NULL)
 	{
+		ui_sb_errf("Invalid directory: %s", dir);
 		return 1;
 	}
 
@@ -262,6 +252,7 @@ flist_goto_last_op(view_t *view)
 			ui_sb_errf("Cannot open directory: %s", dir);
 			return 1;
 		}
+
 		load_dir_list(view, 1);
 	}
 
@@ -272,8 +263,8 @@ flist_goto_last_op(view_t *view)
 		return 0;
 	}
 
-	ui_sb_msgf("Jumped to directory of \"%s\"", name);
-	return 0;
+	ui_sb_errf("Jump to file failed: %s", name);
+	return 1;
 }
 //add by sim1: ---------------------------------------------
 
