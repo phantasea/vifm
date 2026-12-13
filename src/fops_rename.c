@@ -161,7 +161,7 @@ rename_file_cb(const char new_name[], void *arg)
 		return;
 	}
 
-	//add by sim1: for 1st file of single rename
+	//add by sim1: for 1st file of rename ops
 	flist_record_last_op_path(forigin, new);
 
 	/* Rename file in internal structures for correct positioning of cursor after
@@ -233,7 +233,7 @@ fops_rename(view_t *view, char *list[], int nlines, int recursive)
 			if(renamed >= 0)
 			{
 				ui_sb_msgf("%d item%s renamed", renamed, psuffix(renamed));
-				//add by sim1: for 1st file of bulkrename
+				//add by sim1: for 1st file of bulkrename ops
 				flist_record_last_op_path(flist_get_dir(view), list[0]);
 			}
 
@@ -958,6 +958,9 @@ rename_marked(view_t *view, const char desc[], const char lhs[],
 		 * Paths should have been updated in-place by fentry_rename(). */
 		ui_view_schedule_redraw(view);
 	}
+
+	//add by sim1: for 1st file of subst/tr ops
+	flist_record_last_op_path(flist_get_dir(view), after_last(new_paths[0], '/'));
 
 	ui_sb_msgf("%d item%s renamed", nrenamed, psuffix(nrenamed));
 	return 1;
