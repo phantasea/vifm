@@ -161,6 +161,9 @@ rename_file_cb(const char new_name[], void *arg)
 		return;
 	}
 
+	//add by sim1: for 1st file of single rename
+	flist_record_last_op_path(forigin, new);
+
 	/* Rename file in internal structures for correct positioning of cursor after
 	 * reloading, as cursor will be positioned on the file with the same name. */
 	fentry_rename(curr_view, curr, new);
@@ -230,6 +233,8 @@ fops_rename(view_t *view, char *list[], int nlines, int recursive)
 			if(renamed >= 0)
 			{
 				ui_sb_msgf("%d item%s renamed", renamed, psuffix(renamed));
+				//add by sim1: for 1st file of bulkrename
+				flist_record_last_op_path(flist_get_dir(view), list[0]);
 			}
 
 			flist_sel_stash(view);

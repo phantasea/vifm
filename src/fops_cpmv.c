@@ -494,6 +494,12 @@ cpmv_prepare(view_t *view, char ***list, int *nlines, CopyMoveLikeOp op,
 	int error = !verify_list(marked, nmarked, *list, *nlines, &error_str,
 			&verify_args);
 
+	//add by sim1: for 1st file of copy/move ops
+	if (!error)
+	{
+		flist_record_last_op_path(dst_path, marked[0]);
+	}
+
 	free_string_array(marked, nmarked);
 
 	if(error)

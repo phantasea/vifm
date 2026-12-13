@@ -202,7 +202,7 @@ static int init_parent_entry(view_t *view, dir_entry_t *entry,
 		const char path[]);
 
 //add by sim1: +++++++++++++++++++++++++++++++++++++++++++++
-static char last_op_path[PATH_MAX + 1];
+static char g_last_op_path[PATH_MAX + 1];
 
 void
 flist_record_last_op_path(const char *dir, const char *name)
@@ -213,7 +213,7 @@ flist_record_last_op_path(const char *dir, const char *name)
 		return;
 	}
 
-	build_path(last_op_path, sizeof(last_op_path), dir, name);
+	build_path(g_last_op_path, sizeof(g_last_op_path), dir, name);
 }
 
 void
@@ -224,20 +224,20 @@ flist_record_last_op_full(const char *full_path)
 		return;
 	}
 
-	copy_str(last_op_path, sizeof(last_op_path), full_path);
+	copy_str(g_last_op_path, sizeof(g_last_op_path), full_path);
 }
 
 int
 flist_goto_last_op(view_t *view)
 {
-	if (last_op_path[0] == '\0')
+	if (g_last_op_path[0] == '\0')
 	{
 		ui_sb_msg("No recent file ops performed!");
 		return 1;
 	}
 
 	char dir[PATH_MAX + 1];
-	copy_str(dir, sizeof(dir), last_op_path);
+	copy_str(dir, sizeof(dir), g_last_op_path);
 
 	char *const slash = strrchr(dir, '/');
 	if (slash == NULL)

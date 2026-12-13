@@ -193,6 +193,9 @@ fops_delete(view_t *view, int reg, int use_trash)
 	ui_sb_msgf("%d item%s %celeted%s", ops->succeeded, psuffix(ops->succeeded),
 			use_trash ? 'd' : 'D', fops_get_cancellation_suffix());
 
+	//add by sim1: for trash/delete
+	flist_record_last_op_path(flist_get_dir(view), get_current_entry(view)->name);
+
 	fops_free_ops(ops);
 	regs_sync_to_shared_memory();
 	return 1;
