@@ -38,18 +38,18 @@ syntax keyword vifmCommandCN contained
 		\ fileinfo stardict yankrootname yankbasename yankfullname yankpathname
 		\ vswinmoveleft vswinmoverite naviview extract archive imgall imgrall
 		\ ffvids ffwebs ffpics fferos ffauds fffave ffedit ffgoto ffdirs
-		\ filter colorscheme touch manhelp uns[elect] D[ELETE] g[lobal] v[global]
+		\ filter colorscheme touch manhelp uns[elect] g[lobal] v[global] tabu[ndo]
 		\ alink apropos bmark bmarks bmgo cds change chi[story] chmod chown clone
-		\ compare cope[n] co[py] cq[uit] d[elete] delbmarks delm[arks] delsession
-		\ di[splay] dirs e[dit] el[seif] empty en[dif] exi[t] file fin[d] fini[sh]
-		\ go[to] gr[ep] h[elp] hideui histnext his[tory] histprev if keepsel jobs
+		\ compare copen c[opy] cq[uit] d[elete] delbmarks delm[arks] delsession
+		\ dis[play] dirs edit elseif empty endif exit file find fin[ish]
+		\ go[to] grep h[elp] hideui histnext his[tory] histprev if keepsel jobs
 		\ locate ls lstrash marks media mes[sages] mkdir m[ove] noh[lsearch]
-		\ on[ly] o[pen] plugin plugins popd pushd pu[t] pw[d] qa[ll] q[uit] redr[aw]
+		\ only o[pen] plugin plugins popd pushd put pwd qall q[uit] redr[aw]
 		\ rege[dit] reg[isters] regular r[ename] restart restore rlink screen sh[ell]
-		\ siblnext siblprev so[rt] sp[lit] st[op] s[ubstitute] tabc[lose] tabm[ove]
+		\ siblnext siblprev so[rt] sp[lit] stop s[ubstitute] tabc[lose] tabm[ove]
 		\ tabname tabnew tabn[ext] tabo[nly] tabp[revious] touch tr trashes tree
-		\ session sync undol[ist] ver[sion] vie[w] vifm vs[plit] winc[md] wingo
-		\ w[rite] wq wqa[ll] xa[ll] x[it] y[ank]
+		\ session sync undol[ist] ver[sion] view vifm vs[plit] winc[md] wingo
+		\ w[rite] wq wqa[ll] xall xit y[ank]
 		\ nextgroup=vifmArgsCN
 
 " commands that might be prepended to a command without changing everything else

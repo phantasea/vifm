@@ -366,6 +366,7 @@ static int ratings_cmd(const cmd_info_t *cmd_info);
 static int switch_cmd(const cmd_info_t *cmd_info);
 static int symlink_cmd(const cmd_info_t *cmd_info);
 static int vglobal_cmd(const cmd_info_t *cmd_info);
+static int tabundo_cmd(const cmd_info_t *cmd_info);
 static int zipfold_cmd(const cmd_info_t *cmd_info);
 
 static int set_view_filter_cfg(view_t *view, const char filter[], const char fallback[], int invert);
