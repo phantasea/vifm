@@ -357,13 +357,9 @@ static int abslink_cmd(const cmd_info_t *cmd_info);
 static int boundary_cmd(const cmd_info_t *cmd_info);
 static int chglink_cmd(const cmd_info_t *cmd_info);
 static int chgperm_cmd(const cmd_info_t *cmd_info);
-static int copyin_cmd(const cmd_info_t *cmd_info);
-static int copyout_cmd(const cmd_info_t *cmd_info);
 static int debugshow_cmd(const cmd_info_t *cmd_info);
 static int explore_cmd(const cmd_info_t *cmd_info);
 static int global_cmd(const cmd_info_t *cmd_info);
-static int movein_cmd(const cmd_info_t *cmd_info);
-static int moveout_cmd(const cmd_info_t *cmd_info);
 static int print_cmd(const cmd_info_t *cmd_info);
 static int putlink_cmd(const cmd_info_t *cmd_info);
 static int ratings_cmd(const cmd_info_t *cmd_info);
@@ -432,7 +428,7 @@ const cmd_add_t cmds_list[] = {
 	  .flags = 0,
 	  .handler = &cabbrev_cmd,     .min_args = 0,   .max_args = NOT_DEF, },
 	/* engine/parsing unit handles comments to resolve parsing ambiguity. */
-	{ .name = "call",              .abbr = "cal",   .id = COM_CALL,
+	{ .name = "call",              .abbr = NULL,    .id = COM_CALL,
 	  .descr = "Invoke a function discarding its return value",
 	  .flags = 0,
 	  .handler = &call_cmd,        .min_args = 1,   .max_args = NOT_DEF, },
@@ -453,7 +449,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "navigate to path obtained by substitution in current path",
 	  .flags = HAS_EMARK | HAS_REGEXP_ARGS | HAS_CUST_SEP,
 	  .handler = &cds_cmd,         .min_args = 2,   .max_args = 3, },
-	{ .name = "change",            .abbr = "c",     .id = -1,
+	{ .name = "change",            .abbr = "ch",    .id = -1,
 	  .descr = "change file traits",
 	  .flags = HAS_COMMENT,
 	  .handler = &change_cmd,      .min_args = 0,   .max_args = 0, },
@@ -497,11 +493,11 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "compare directories in two panes",
 	  .flags = HAS_EMARK | HAS_COMMENT,
 	  .handler = &compare_cmd,     .min_args = 0,   .max_args = NOT_DEF, },
-	{ .name = "copen",             .abbr = "cope",  .id = -1,
+	{ .name = "copen",             .abbr = NULL,    .id = -1,
 	  .descr = "reopen last displayed navigation menu",
 	  .flags = HAS_COMMENT,
 	  .handler = &copen_cmd,       .min_args = 0,   .max_args = NOT_DEF, },
-	{ .name = "copy",              .abbr = "co",    .id = COM_COPY,
+	{ .name = "copy",              .abbr = "c",     .id = COM_COPY,
 	  .descr = "copy files",
 	  .flags = HAS_EMARK | HAS_RANGE | HAS_BG_FLAG | HAS_QUOTED_ARGS | HAS_COMMENT
 	         | HAS_QMARK_NO_ARGS | HAS_SELECTION_SCOPE,
@@ -538,7 +534,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "remove a session",
 	  .flags = HAS_COMMENT,
 	  .handler = &delsession_cmd,  .min_args = 1,   .max_args = 1, },
-	{ .name = "display",           .abbr = "di",    .id = -1,
+	{ .name = "display",           .abbr = "dis",   .id = -1,
 	  .descr = "display registers",
 	  .flags = 0,
 	  .handler = &registers_cmd,   .min_args = 0,   .max_args = NOT_DEF, },
@@ -558,7 +554,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "unmap user keys in dialog modes",
 	  .flags = HAS_RAW_ARGS,
 	  .handler = &dunmap_cmd,      .min_args = 1,   .max_args = 1, },
-	{ .name = "echo",             .abbr = "ec",     .id = COM_ECHO,
+	{ .name = "echo",             .abbr = NULL,     .id = COM_ECHO,
 	  .descr = "eval and print expressions",
 	  .flags = 0,
 	  .handler = &echo_cmd,        .min_args = 0,   .max_args = NOT_DEF, },
@@ -567,12 +563,12 @@ const cmd_add_t cmds_list[] = {
 	  .flags = HAS_RANGE | HAS_QUOTED_ARGS | HAS_COMMENT | HAS_MACROS_FOR_CMD
 	         | HAS_SELECTION_SCOPE | HAS_ENVVARS,
 	  .handler = &edit_cmd,        .min_args = 0,   .max_args = NOT_DEF, },
-	{ .name = "else",              .abbr = "el",    .id = COM_ELSE_STMT,
+	{ .name = "else",              .abbr = NULL,    .id = COM_ELSE_STMT,
 	  .descr = "start alternative control-flow",
 	  .flags = HAS_COMMENT,
 	  .handler = &else_cmd,        .min_args = 0,   .max_args = 0, },
 	/* engine/parsing unit handles comments to resolve parsing ambiguity. */
-	{ .name = "elseif",            .abbr = "elsei", .id = COM_ELSEIF_STMT,
+	{ .name = "elseif",            .abbr = NULL,    .id = COM_ELSEIF_STMT,
 	  .descr = "conditional control-flow branching",
 	  .flags = 0,
 	  .handler = &elseif_cmd,      .min_args = 1,   .max_args = NOT_DEF, },
@@ -580,15 +576,15 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "start emptying trashes in background",
 	  .flags = HAS_COMMENT,
 	  .handler = &empty_cmd,       .min_args = 0,   .max_args = 0, },
-	{ .name = "endif",             .abbr = "en",    .id = COM_ENDIF_STMT,
+	{ .name = "endif",             .abbr = NULL,    .id = COM_ENDIF_STMT,
 	  .descr = "if-else construction terminator",
 	  .flags = HAS_COMMENT,
 	  .handler = &endif_cmd,       .min_args = 0,   .max_args = 0, },
-	{ .name = "execute",           .abbr = "exe",   .id = COM_EXE,
+	{ .name = "execute",           .abbr = "exec",  .id = COM_EXE,
 	  .descr = "execute expressions as :commands",
 	  .flags = 0,
 	  .handler = &exe_cmd,         .min_args = 0,   .max_args = NOT_DEF, },
-	{ .name = "exit",              .abbr = "exi",   .id = -1,
+	{ .name = "exit",              .abbr = NULL,    .id = -1,
 	  .descr = "exit the application",
 	  .flags = HAS_EMARK | HAS_COMMENT,
 	  .handler = &quit_cmd,        .min_args = 0,   .max_args = 0, },
@@ -691,7 +687,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "map keys in normal and visual modes",
 	  .flags = HAS_EMARK | HAS_RAW_ARGS,
 	  .handler = &map_cmd,         .min_args = 2,   .max_args = NOT_DEF, },
-	{ .name = "mark",              .abbr = "ma",    .id = -1,
+	{ .name = "mark",              .abbr = NULL,    .id = -1,
 	  .descr = "set mark",
 	  .flags = HAS_RANGE | HAS_QUOTED_ARGS | HAS_COMMENT | HAS_QMARK_WITH_ARGS
 	         | HAS_MACROS_FOR_CMD | HAS_ENVVARS,
@@ -723,7 +719,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "noremap keys in menu mode",
 	  .flags = HAS_RAW_ARGS,
 	  .handler = &mnoremap_cmd,    .min_args = 0,   .max_args = NOT_DEF, },
-	{ .name = "move",              .abbr = "mo",     .id = COM_MOVE,
+	{ .name = "move",              .abbr = "m",     .id = COM_MOVE,
 	  .descr = "move files",
 	  .flags = HAS_EMARK | HAS_RANGE | HAS_BG_FLAG | HAS_QUOTED_ARGS | HAS_COMMENT
 	         | HAS_QMARK_NO_ARGS | HAS_SELECTION_SCOPE,
@@ -756,7 +752,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "unmap user keys in normal mode",
 	  .flags = HAS_RAW_ARGS,
 	  .handler = &nunmap_cmd,      .min_args = 1,   .max_args = 1, },
-	{ .name = "only",              .abbr = "on",    .id = -1,
+	{ .name = "only",              .abbr = NULL,    .id = -1,
 	  .descr = "switch to single-view mode",
 	  .flags = HAS_COMMENT,
 	  .handler = &only_cmd,        .min_args = 0,   .max_args = 0, },
@@ -780,11 +776,11 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "push onto directory stack",
 	  .flags = HAS_EMARK | HAS_QUOTED_ARGS | HAS_COMMENT | HAS_ENVVARS,
 	  .handler = &pushd_cmd,       .min_args = 0,   .max_args = 2, },
-	{ .name = "put",               .abbr = "pu",    .id = COM_PUT,
+	{ .name = "put",               .abbr = NULL,    .id = COM_PUT,
 	  .descr = "paste files from a register",
 	  .flags = HAS_EMARK | HAS_RANGE | HAS_BG_FLAG,
 	  .handler = &put_cmd,         .min_args = 0,   .max_args = 1, },
-	{ .name = "pwd",               .abbr = "pw",     .id = -1,
+	{ .name = "pwd",               .abbr = NULL,     .id = -1,
 	  .descr = "display current location",
 	  .flags = HAS_COMMENT,
 	  .handler = &pwd_cmd,         .min_args = 0,   .max_args = 0, },
@@ -969,7 +965,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "display version information",
 	  .flags = HAS_COMMENT,
 	  .handler = &vifm_cmd,        .min_args = 0,   .max_args = 0, },
-	{ .name = "view",              .abbr = "vie",   .id = COM_VIEW,
+	{ .name = "view",              .abbr = NULL,    .id = COM_VIEW,
 	  .descr = "control visibility of preview",
 	  .flags = HAS_EMARK | HAS_COMMENT,
 	  .handler = &view_cmd,        .min_args = 0,   .max_args = 1, },
@@ -1057,14 +1053,6 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "change file permission",
 	  .flags = 0,
 	  .handler = &chgperm_cmd,     .min_args = 0,   .max_args = 0, },
-	{ .name = "copyin",            .abbr = NULL,    .id = COM_COPY,
-	  .descr = "copy files from other pane to current pane",
-	  .flags = HAS_BG_FLAG | HAS_SELECTION_SCOPE,
-	  .handler = &copyin_cmd,      .min_args = 0,   .max_args = 0, },
-	{ .name = "copyout",           .abbr = NULL,    .id = COM_COPY,
-	  .descr = "copy files from current pane to other pane",
-	  .flags = HAS_BG_FLAG | HAS_SELECTION_SCOPE,
-	  .handler = &copyout_cmd,     .min_args = 0,   .max_args = 0, },
 	{ .name = "explore",           .abbr = "exp",   .id = -1,
 	  .descr = "explore/preview file in the same pane",
 	  .flags = 0,
@@ -1078,14 +1066,6 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "invert selection to do specified action",
 	  .flags = HAS_RANGE | HAS_REGEXP_ARGS,
 	  .handler = &vglobal_cmd,     .min_args = 0,   .max_args = NOT_DEF, },
-	{ .name = "movein",            .abbr = NULL,    .id = COM_MOVE,
-	  .descr = "move files from other pane to current pane",
-	  .flags = HAS_BG_FLAG | HAS_SELECTION_SCOPE,
-	  .handler = &movein_cmd,      .min_args = 0,   .max_args = 0, },
-	{ .name = "moveout",           .abbr = NULL,    .id = COM_MOVE,
-	  .descr = "move files from current pane to other pane",
-	  .flags = HAS_BG_FLAG | HAS_SELECTION_SCOPE,
-	  .handler = &moveout_cmd,     .min_args = 0,   .max_args = 0, },
 	{ .name = "print",             .abbr = "p",     .id = -1,
 	  .descr = "print the just run command or the PWD",
 	  .flags = HAS_EMARK,
@@ -1106,6 +1086,10 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "create or change symbolic link smartly",
 	  .flags = 0,
 	  .handler = &symlink_cmd,     .min_args = 0,   .max_args = 0, },
+	{ .name = "tabundo",           .abbr = "tabu",  .id = -1,
+	  .descr = "reopen the last closed tab",
+	  .flags = HAS_COMMENT,
+	  .handler = &tabundo_cmd,     .min_args = 0,   .max_args = 1, },
 	{ .name = "zipfold",           .abbr = "z",     .id = -1,
 	  .descr = "filter the selected/unselected files",
 	  .flags = HAS_RANGE | HAS_SELECTION_SCOPE | HAS_EMARK,
@@ -6427,6 +6411,25 @@ print_cmd(const cmd_info_t *cmd_info)
 }
 
 static int
+tabundo_cmd(const cmd_info_t *cmd_info)
+{
+	if(cmd_info->argc == 0)
+	{
+		tabs_undo(1);
+		return 0;
+	}
+
+	int n;
+	if(!read_int(cmd_info->argv[0], &n) || n <= 0)
+	{
+		return CMDS_ERR_INVALID_ARG;
+	}
+
+	tabs_undo(n);
+	return 0;
+}
+
+static int
 zipfold_cmd(const cmd_info_t *cmd_info)
 {
 	if (cmd_info->begin != NOT_DEF)
@@ -6524,30 +6527,6 @@ vglobal_cmd(const cmd_info_t *cmd_info)
 	return error;
 }
 #endif
-
-static int
-copyin_cmd(const cmd_info_t *cmd_info)
-{
-	return cpmv_cmd(cmd_info, 0, other_view);
-}
-
-static int
-copyout_cmd(const cmd_info_t *cmd_info)
-{
-	return cpmv_cmd(cmd_info, 0, curr_view);
-}
-
-static int
-movein_cmd(const cmd_info_t *cmd_info)
-{
-	return cpmv_cmd(cmd_info, 1, other_view);
-}
-
-static int
-moveout_cmd(const cmd_info_t *cmd_info)
-{
-	return cpmv_cmd(cmd_info, 1, curr_view);
-}
 
 //the same as native normal cmd 'e'(explore)
 static int
