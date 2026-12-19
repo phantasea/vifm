@@ -811,6 +811,19 @@ cfg_source_file(const char filename[])
 	return result;
 }
 
+//add by sim1: support multiline block comments
+static int
+ends_with_triple_quotes(const char line[])
+{
+	size_t len = strlen(line);
+	while(len > 0 && (line[len - 1] == ' ' || line[len - 1] == '\t'))
+	{
+		len--;
+	}
+
+	return (len >= 3 && strncmp(line + len - 3, "\"\"\"", 3) == 0);
+}
+
 /* Returns non-zero on error. */
 static int
 source_file_internal(strlist_t lines, const char filename[])
@@ -829,14 +842,41 @@ source_file_internal(strlist_t lines, const char filename[])
 
 	int line_num = 0;
 	int next_line_num = 0;
+	int in_block_comment = 0;  //add by sim1
+	int block_comment_start_line = 0;  //add by sim1
 	for(;;)
 	{
 		char *next_line = NULL;
 		while(next_line_num < lines.nitems)
 		{
 			next_line = skip_whitespace(lines.items[next_line_num++]);
+
+			//add by sim1: support multiline block comments +++
+			if(in_block_comment)
+			{
+				if(starts_with_lit(next_line, "\"\"\"")
+						|| ends_with_triple_quotes(next_line))
+				{
+					in_block_comment = 0;
+				}
+				next_line = NULL;
+				continue;
+			}
+			if(starts_with_lit(next_line, "\"\"\""))
+			{
+				if(!ends_with_triple_quotes(next_line + 3))
+				{
+					in_block_comment = 1;
+					block_comment_start_line = next_line_num;
+				}
+				next_line = NULL;
+				continue;
+			}
+			//add by sim1: support multiline block comments ---
+
 			if(*next_line == '"')
 			{
+				next_line = NULL;  //add by sim1: for multiline block comments
 				continue;
 			}
 			else if(*next_line == '\\')
@@ -870,6 +910,13 @@ source_file_internal(strlist_t lines, const char filename[])
 
 		copy_str(line, sizeof(line), next_line);
 		line_num = next_line_num;
+	}
+
+	if(in_block_comment)
+	{
+		ui_sb_err("Unclosed multiline comment (\"\"\")");
+		show_sourcing_error(filename, block_comment_start_line);
+		encoutered_errors = 1;
 	}
 
 	ui_sb_clear();

@@ -215,8 +215,8 @@ syntax keyword vifmOption contained invautocd invautochpos invcf invchaselinks
 		\ invwrapscan invws
 
 " Expressions
-syntax region vifmStatement start='^\(\s\|:\)*'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend
+syntax region vifmStatement start='^\(\s\|:\)*\("""\)\@!'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend
 		\ contains=vifmCommand,vifmCmdCommand,vifmCmdCommandSt,vifmMarkCommandSt
 		\,vifmFtCommandSt,vifmCMapAbbr,vifmMap,vifmMapSt,vifmCMapSt,vifmExecute
 		\,vifmComment,vifmInlineComment,vifmNotComment,vifmExprCommandSt,vifmNormalCommandSt
@@ -224,7 +224,7 @@ syntax region vifmStatement start='^\(\s\|:\)*'
 		\,vifmAutocmdCommand,vifmAutoEvent,vifmPatternCommands
 " Contained statement with highlighting of angle-brace notation.
 syntax region vifmStatementCN start='\(\s\|:\)*'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend contained
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend contained
 		\ contains=vifmCommandCN,vifmCmdCommand,vifmCmdCommandSt,vifmMarkCommandSt
 		\,vifmFtCommandStN,vifmCMapAbbr,vifmMap,vifmMapSt,vifmCMapSt,vifmExecute
 		\,vifmComment,vifmInlineComment,vifmNotComment,vifmExprCommandSt,vifmNormalCommandSt
@@ -233,7 +233,7 @@ syntax region vifmStatementCN start='\(\s\|:\)*'
 		\,vifmLetCN
 " Contained statement without highlighting of angle-brace notation.
 syntax region vifmStatementC start='\(\s\|:\)*'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend contained
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend contained
 		\ contains=vifmCommand,vifmCmdCommand,vifmCmdCommandSt,vifmMarkCommandSt
 		\,vifmFtCommandSt,vifmCMapAbbr,vifmMap,vifmMapSt,vifmCMapSt,vifmExecute
 		\,vifmComment,vifmInlineComment,vifmNotComment,vifmExprCommandSt,vifmNormalCommandSt
@@ -241,13 +241,13 @@ syntax region vifmStatementC start='\(\s\|:\)*'
 		\,vifmInvertCommand,vifmInvertCommandSt,vifmPrefixCommands
 		\,vifmAutocmdCommand,vifmAutoEvent,vifmPatternCommands,vifmLetC,vifmUnletC
 syntax region vifmCmdCommandSt start='^\(\s\|:\)*com\%[mand]\>'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend
 		\ contains=vifmCmdCommand,vifmComment,vifmInlineComment,vifmNotComment
 syntax region vifmCmdCommandName contained start='!\?\s\+[a-zA-Z]\+' end='\ze\s'
 		\ skip='\(\s*\\\)\|\(\s*".*$\)'
 		\ nextgroup=vifmCmdArgs
 syntax region vifmCmdArgs start='\(\s*\n\s*\\\)\?\s*\S\+'
-		\ end='\s' skip='\(\n\s*\\\)\|\(\n\s*".*$\)'
+		\ end='\s' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)'
 		\ contained
 		\ contains=vifmColonSubcommand,vifmComment
 syntax region vifmColoCommandSt start='^\(\s\|:\)*colo\%[rscheme]\>' end='$'
@@ -273,19 +273,19 @@ syntax region vifmCdCommandStN start='\(\s\|:\)*cd\>' end='$\||' keepend oneline
 		\ contained
 		\ contains=vifmCdCommand,vifmEnvVar,vifmNotation,vifmStringInExpr
 syntax region vifmFtCommandSt start='\(\s\|:\)*file[tvx]'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend
 		\ contained
 		\ contains=vifmFtBeginning,vifmComment
 syntax region vifmFtCommandStN start='\(\s\|:\)*file[tvx]'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$\|\(<[cC][rR]>\)' keepend
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$\|\(<[cC][rR]>\)' keepend
 		\ contained
 		\ contains=vifmComment,vifmNotation,vifmFtBeginning
 syntax region vifmMapSt start='^\(\s\|:\)*\(map\|mm\%[ap]\|mn\%[oremap]\|mu\%[nmap]\|nm\%[ap]\|nn\%[oremap]\|no\%[remap]\|nun\%[map]\|qm\%[ap]\|qn\%[oremap]\|qun\%[map]\|unm\%[ap]\|vm\%[ap]\|vn\%[oremap]\|vu\%[nmap]\)'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend
 		\ contains=vifmMap
 syntax region vifmCMapSt
 		\ start='^\(\s\|:\)*\(cm\%[ap]\|cno\%[remap]\|cu\%[nmap]\)'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$' keepend
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$' keepend
 		\ contains=vifmCMapAbbr
 syntax region vifmExprCommandSt
 		\ start='\<\(cal\%[l]\|ec\%[ho]\|exe\%[cute]\)\>'
@@ -295,15 +295,15 @@ syntax region vifmExprCommandSt
 syntax region vifmNormalCommandSt start='\(\s\|:\)*norm\%[al]\>' end='$' keepend
 		\ oneline
 		\ contains=vifmNormalCommand,vifmComment
-syntax region vifmExecute start='!' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$'
+syntax region vifmExecute start='!' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$'
 		\ keepend
 		\ contains=vifmNotation,vifmComment
 syntax region vifmMapArgs start='\ze\S\+'
-		\ end='\ze.' skip='\(\n\s*\\\)\|\(\n\s*".*$\)'
+		\ end='\ze.' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)'
 		\ contained
 		\ nextgroup=vifmMapArgList
 syntax region vifmCMapArgs start='\S\+'
-		\ end='\n\s*\\' skip='\(\n\s*\\\)\|\(\n\s*".*$\)'
+		\ end='\n\s*\\' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)'
 		\ contained
 		\ contains=vifmMapArgList,vifmMapLhs,vifmMapCRhs
 syntax region vifmMapLhs start='\S\+'
@@ -347,62 +347,62 @@ syntax region vifmPattern contained
 		\ contains=vifmComment,vifmInlineComment,vifmNotComment,vifmNotPattern
 " [!]{regexp}
 syntax region vifmPattern contained
-		\ start='!\?{[^}]' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='}' keepend
+		\ start='!\?{[^}]' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='}' keepend
 		\ contains=vifmComment,vifmInlineComment,vifmNotComment,vifmNotPattern
 " [!]{{regexp}}
 syntax region vifmPattern contained
-		\ start='!\?{{\ze.\{-}}}' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='}}' keepend
+		\ start='!\?{{\ze.\{-}}}' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='}}' keepend
 		\ contains=vifmComment,vifmInlineComment,vifmNotComment,vifmNotPattern
 " [!]<regexp>
 syntax region vifmPattern contained
-		\ start='!\?<[^>]' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='>' keepend
+		\ start='!\?<[^>]' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='>' keepend
 		\ contains=vifmComment,vifmInlineComment,vifmNotComment,vifmNotPattern
 syntax region vifmPatterns contained
 		\ start='\(^\|\s\)\zs[/{<!]'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)'
 		\ end='\(/[a-zA-Z]\{,4}\|[}>iI]\)\(\s\)' keepend
 		\ contains=vifmPattern,vifmComment
 syntax match vifmNotPattern contained '!\?\({{}}\|\<//\>\|////\)'
 syntax region vifmHi
-		\ start='^\(\s\|:\)*\<hi\%[ghlight]\>' skip='\(\n\s*\\\)\|\(\n\s*".*$\)'
+		\ start='^\(\s\|:\)*\<hi\%[ghlight]\>' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)'
 		\ end='$' keepend
 		\ contains=vifmHiCommand,vifmHiArgs,vifmHiGroups,vifmHiStyles,vifmHiColors
 		\,vifmNumber,vifmComment,vifmInlineComment,vifmNotComment,vifmHiClear
 		\,vifmPatterns,vifmHexColor
 syntax region vifmFtBeginning contained
 		\ start='\<\(filet\%[ype]\|filext\%[ype]\|filev\%[iewer]\)\>\s\+\S'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)'
 		\ end='\(\S\zs\s\)' keepend
 		\ contains=vifmFtCommand,vifmPatterns,vifmComment
 
 " common highlight for :command arguments without highlighting of angle-bracket
 " notation
 syntax region vifmArgs start='!\?\zs\(\s*\S\+\|[^a-zA-Z]\)'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='|\|$'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='|\|$'
 		\ contained
 		\ contains=vifmStringInExpr,vifmComment
 " common highlight for :command arguments with highlighting of angle-bracket
 " notation
 syntax region vifmArgsCN start='!\?\zs\(\s*\S\+\|[^a-zA-Z]\)'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='|\|$'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='|\|$'
 		\ contained
 		\ contains=vifmStringInExpr,vifmNotation
 
 syntax region vifmSet
 		\ start='\(\s\|:\)*\<\(se\%[t]\|setg\%[lobal]\|setl\%[ocal]\)\>'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$'
 		\ keepend
 		\ contains=vifmSetCommand,vifmOption,vifmSetAssignSQS,vifmSetAssignDQS
 		\,vifmSetAssignNS,vifmComment,vifmInlineComment,vifmNotComment
 syntax region vifmSetN
 		\ start='\(\s\|:\)*\<\(se\%[t]\|setg\%[lobal]\|setl\%[ocal]\)\>'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$'
 		\ keepend
 		\ contains=vifmSetCommand,vifmOption,vifmSetAssignSQS,vifmSetAssignDQS
 		\,vifmSetAssignNSN,vifmComment,vifmInlineComment,vifmNotComment,vifmNotation
 syntax region vifmSet2 contained
 		\ start='^\(\s\|:\)*\<\(se\%[t]\|setg\%[lobal]\|setl\%[ocal]\)\>'
-		\ skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$'
+		\ skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$'
 		\ keepend
 		\ contains=vifmSetCommand,vifmOption,vifmSetAssignSQS,vifmSetAssignDQS
 		\,vifmSetAssignNSN,vifmComment,vifmInlineComment,vifmNotComment,vifmNotation
@@ -419,39 +419,39 @@ syntax region vifmSetAssignDQS contained
 		\ contains=vifmString
 " For not strings (check that it doesn't start with either =' or =")
 syntax region vifmSetAssignNS contained
-		\ start='=[^"'' ]' skip='\(\n\s*\\\)\|\(\n\s*".*$\)\|^.*\S.*\\\s' end='^\s*\\\s\|[^\\]\s\|$'
+		\ start='=[^"'' ]' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)\|^.*\S.*\\\s' end='^\s*\\\s\|[^\\]\s\|$'
 		\ extend
 		\ contains=vifmNumber,vifmComment,vifmInlineComment
 " For not strings (check that it doesn't start with either =' or =")
 syntax region vifmSetAssignNSN contained
-		\ start='=[^"'' ]' skip='\(\n\s*\\\)\|\(\n\s*".*$\)\|^.*\S.*\\\s' end='^\s*\\\s\|[^\\]\s\|$'
+		\ start='=[^"'' ]' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)\|^.*\S.*\\\s' end='^\s*\\\s\|[^\\]\s\|$'
 		\ extend
 		\ contains=vifmNumber,vifmComment,vifmInlineComment,vifmNotation
 
 " :let command with highlighting of angle-brace notation.
 syntax region vifmLet
-		\ start='^\(\s\|:\)*\<let\>' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$'
+		\ start='^\(\s\|:\)*\<let\>' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$'
 		\ keepend
 		\ contains=vifmLetCommand,vifmEnvVar,vifmString,vifmStringInExpr,vifmComment
 		\,vifmInlineComment,vifmNotComment
 " Contained :let command without highlighting of angle-brace notation.
 syntax region vifmLetC
-		\ start='\<let\>' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$\||'
+		\ start='\<let\>' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$\||'
 		\ keepend
 		\ contains=vifmLetCommand,vifmEnvVar,vifmString,vifmStringInExpr,vifmComment
 		\,vifmInlineComment,vifmNotComment,vifmBuiltinFunction
 " Contained :let command with highlighting of angle-brace notation.
 syntax region vifmLetCN
-		\ start='\<let\>' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$\||'
+		\ start='\<let\>' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$\||'
 		\ keepend
 		\ contains=vifmLetCommand,vifmEnvVar,vifmString,vifmStringInExpr,vifmComment
 		\,vifmInlineComment,vifmNotComment,vifmBuiltinFunction,vifmNotation
 syntax region vifmUnlet
-		\ start='^\(\s\|:\)*\<unl\%[et]\>' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$'
+		\ start='^\(\s\|:\)*\<unl\%[et]\>' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$'
 		\ keepend
 		\ contains=vifmUnletCommand,vifmEnvVar,vifmComment,vifmInlineComment,vifmNotComment
 syntax region vifmUnletC
-		\ start='\<unl\%[et]\>' skip='\(\n\s*\\\)\|\(\n\s*".*$\)' end='$\||'
+		\ start='\<unl\%[et]\>' skip='\(\n\s*\\\)\|\(\n\s*\("""\)\@!".*$\)' end='$\||'
 		\ keepend
 		\ contains=vifmUnletCommand,vifmEnvVar,vifmComment,vifmInlineComment,vifmNotComment
 syntax region vifmString contained start=+="+hs=s+1 skip=+\\\\\|\\"+  end=+"+
@@ -482,7 +482,12 @@ syntax case match
 " Whole line comment
 syntax region vifmComment contained extend
 		\ contains=@Spell start='^\(\s\|:\)*"' end='$'
+
 " Comment at the end of a line
+" Multiline block comment (must be top-level and after vifmStatement/vifmComment))
+syntax region vifmBlockComment
+		\ contains=@Spell start='^\(\s\|:\)*"""' end='"""'
+
 syntax match vifmInlineComment contained contains=@Spell '\s"[^"]*$'
 " This prevents highlighting non-first line of multi-line command
 syntax match vifmNotComment contained '\s"[^"]*\(\n\s*\(\\\|"\)\)\@='
@@ -501,6 +506,7 @@ highlight link vifmAutocmdCommand Statement
 highlight link vifmPatternCommands Statement
 highlight link vifmComment Comment
 highlight link vifmInlineComment Comment
+highlight link vifmBlockComment Comment
 highlight link vifmCommand Constant
 highlight link vifmCommandCN Constant
 highlight link vifmPrefixCommands Statement
@@ -536,6 +542,8 @@ highlight link vifmStringInExpr String
 highlight link vifmEnvVar PreProc
 highlight link vifmNumber Number
 highlight link vifmHexColor Number
+
+syntax sync fromstart
 
 let &cpo = s:cpo_save
 unlet s:cpo_save
