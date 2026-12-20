@@ -562,7 +562,7 @@ const cmd_add_t cmds_list[] = {
 	{ .name = "edit",              .abbr = "e",     .id = COM_EDIT,
 	  .descr = "edit files",
 	  .flags = HAS_RANGE | HAS_QUOTED_ARGS | HAS_COMMENT | HAS_MACROS_FOR_CMD
-	         | HAS_SELECTION_SCOPE | HAS_ENVVARS,
+	         | HAS_SELECTION_SCOPE | HAS_ENVVARS | HAS_EMARK,  //mod by sim1
 	  .handler = &edit_cmd,        .min_args = 0,   .max_args = NOT_DEF, },
 	{ .name = "else",              .abbr = NULL,    .id = COM_ELSE_STMT,
 	  .descr = "start alternative control-flow",
@@ -2409,7 +2409,8 @@ echo_cmd(const cmd_info_t *cmd_info)
 static int
 edit_cmd(const cmd_info_t *cmd_info)
 {
-	flist_set_marking(curr_view, 1);
+	//mod by sim1: adapt for :g/pat/e!
+	flist_set_marking(curr_view, !cmd_info->emark);
 
 	if(cmd_info->argc != 0)
 	{
