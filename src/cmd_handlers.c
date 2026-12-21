@@ -2409,8 +2409,8 @@ echo_cmd(const cmd_info_t *cmd_info)
 static int
 edit_cmd(const cmd_info_t *cmd_info)
 {
-	//mod by sim1: adapt for :g/pat/e!
-	flist_set_marking(curr_view, !cmd_info->emark);
+	//mod by sim1: adapt for :g/pat/e
+	flist_set_marking(curr_view, cmd_info->emark);
 
 	if(cmd_info->argc != 0)
 	{
