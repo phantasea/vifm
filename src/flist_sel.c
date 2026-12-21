@@ -404,7 +404,12 @@ flist_sel_by_pattern(view_t *view, const char pattern[], int erase_old, int sele
 int
 flist_sel_for_gcmd(view_t *view, const char pattern[], int drop, int flag, int begin, int end)
 {
-	if (begin < 0 || end >= view->list_rows || begin > end)
+	if(view->list_rows == 0)
+	{
+		return 0;
+	}
+
+	if(begin < 0 || end >= view->list_rows || begin > end)
 	{
 		ui_sb_errf("Invalid range: [%i, %i]!", begin, end);
 		return 1;
@@ -415,7 +420,7 @@ flist_sel_for_gcmd(view_t *view, const char pattern[], int drop, int flag, int b
 		matchers_alloc(pattern, pattern, 0, 1, hists_search_last(), &error);
 	if(ms == NULL)
 	{
-		ui_sb_errf("Pattern error: %s", error);
+		ui_sb_errf("Pattern error: %s", pattern);
 		free(error);
 		return 1;
 	}
@@ -427,20 +432,16 @@ flist_sel_for_gcmd(view_t *view, const char pattern[], int drop, int flag, int b
 		flist_sel_drop(view);
 	}
 
-	char file_path[PATH_MAX + 1];
 	for(int i = begin; i <= end; ++i)
 	{
 		dir_entry_t *const entry = &view->dir_entry[i];
-		if((!drop && !entry->selected) || is_parent_dir(entry->name))
+		if((!drop && !entry->selected) || !fentry_is_valid(entry))
 		{
 			continue;
 		}
 
-		file_path[0] = '\0';
-		get_full_path_of(entry, sizeof(file_path), file_path);
-
-		const int cond = (matchers_match(ms, file_path) ||
-				(fentry_is_dir(entry) && matchers_match_dir(ms, file_path)));
+		const int cond = (matchers_match(ms, entry->name) ||
+				(fentry_is_dir(entry) && matchers_match_dir(ms, entry->name)));
 		if(cond == (drop == flag))
 		{
 			entry->selected = drop;

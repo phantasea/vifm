@@ -1061,12 +1061,12 @@ const cmd_add_t cmds_list[] = {
 	//.id=COM_COMMAND for :g/pat/v/(aa|bb)/p, or "\|" has to be used!
 	{ .name = "global",            .abbr = "g",     .id = COM_COMMAND,
 	  .descr = "select files to do specified action",
-	  .flags = HAS_RANGE | HAS_REGEXP_ARGS | HAS_EMARK,
-	  .handler = &global_cmd,      .min_args = 0,   .max_args = NOT_DEF, },
+	  .flags = HAS_EMARK | HAS_RANGE | HAS_REGEXP_ARGS | HAS_CUST_SEP,
+	  .handler = &global_cmd,      .min_args = 1,   .max_args = NOT_DEF, },
 	{ .name = "vglobal",           .abbr = "v",     .id = COM_COMMAND,
 	  .descr = "invert selection to do specified action",
-	  .flags = HAS_RANGE | HAS_REGEXP_ARGS,
-	  .handler = &vglobal_cmd,     .min_args = 0,   .max_args = NOT_DEF, },
+	  .flags = HAS_RANGE | HAS_REGEXP_ARGS | HAS_CUST_SEP,
+	  .handler = &vglobal_cmd,     .min_args = 1,   .max_args = NOT_DEF, },
 	{ .name = "print",             .abbr = "p",     .id = -1,
 	  .descr = "print the just run command or the PWD",
 	  .flags = HAS_EMARK,
@@ -6331,6 +6331,13 @@ global_cmd(const cmd_info_t *cmd_info)
 static int
 vglobal_cmd(const cmd_info_t *cmd_info)
 {
+	//HAS_CUST_SEP Turned ! Into the Custom Delimiter
+	if (cmd_info->sep == '!')
+	{
+		ui_sb_err("No ! allowed");
+		return CMDS_ERR_CUSTOM;
+	}
+
 	return global_handler(cmd_info, 1);
 }
 
@@ -6340,12 +6347,27 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 	const int select = (curr_view->selected_files > 0);
 	if (select && (cmd_info->begin != NOT_DEF))
 	{
-		ui_sb_err("Range not allowed for g/v selmode!");
-		return 1;
+		ui_sb_err("Range not allowed when files selected!");
+		return CMDS_ERR_CUSTOM;
 	}
 
-	char *selpat = format_str("/%s/", cmd_info->argv[0]);
-	if (selpat == NULL) return 1;
+	const char *orig_pat = cmd_info->argv[0];
+	if (orig_pat[0] == '\0')
+	{
+		orig_pat = hists_search_last();
+		if (is_null_or_empty(orig_pat))
+		{
+			ui_sb_err("No history search pattern!");
+			return CMDS_ERR_CUSTOM;
+		}
+	}
+
+	char *esc_pat = escape_chars(orig_pat, "/");
+	char *sel_pat = format_str("/%s/", esc_pat != NULL ? esc_pat : orig_pat);
+	free(esc_pat);
+	if (sel_pat == NULL) {
+		return CMDS_ERR_NO_MEM;
+	}
 
 	int begin = 0;
 	int end = curr_view->list_rows - 1;
@@ -6355,8 +6377,8 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		end = cmd_info->end;
 	}
 
-	const int error = flist_sel_for_gcmd(curr_view, selpat, !select, !invert, begin, end);
-	free(selpat);
+	const int error = flist_sel_for_gcmd(curr_view, sel_pat, !select, !invert, begin, end);
+	free(sel_pat);
 	if (error) {
 		return error;
 	}
@@ -6369,25 +6391,12 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		return 1;
 	}
 
-	const int argc = cmd_info->argc;
-	if (argc == 1)
+	if (cmd_info->argc == 1)
 	{
 		return subcmd_exec("print");
 	}
 
-	char subcmd[64];
-	size_t offset = 0;
-	for (int i = 1; i < argc; i++)
-	{
-		offset += snprintf(subcmd + offset, sizeof(subcmd) - offset,
-				"%s%s", cmd_info->argv[i], (i < argc - 1) ? " " : "");
-		if (offset >= sizeof(subcmd))
-		{
-			ui_sb_err("subcmd is too long (>=64)!");
-			return 1;
-		}
-	}
-
+	const char *subcmd = &cmd_info->args[cmd_info->argvp[1][0]];
 	return subcmd_exec(subcmd);
 }
 
