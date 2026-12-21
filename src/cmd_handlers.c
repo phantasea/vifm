@@ -249,7 +249,7 @@ static int mkdir_cmd(const cmd_info_t *cmd_info);
 static int mmap_cmd(const cmd_info_t *cmd_info);
 static int mnoremap_cmd(const cmd_info_t *cmd_info);
 static int move_cmd(const cmd_info_t *cmd_info);
-static int cpmv_cmd(const cmd_info_t *cmd_info, int move, view_t *view);
+static int cpmv_cmd(const cmd_info_t *cmd_info, int move);
 static int munmap_cmd(const cmd_info_t *cmd_info);
 static int nmap_cmd(const cmd_info_t *cmd_info);
 static int nnoremap_cmd(const cmd_info_t *cmd_info);
@@ -2008,7 +2008,7 @@ command_cmd(const cmd_info_t *cmd_info)
 static int
 copy_cmd(const cmd_info_t *cmd_info)
 {
-	return cpmv_cmd(cmd_info, 0, curr_view);
+	return cpmv_cmd(cmd_info, 0);
 }
 
 /* Same as :quit, but also aborts directory choosing and mandatory returns
@@ -4006,16 +4006,16 @@ mnoremap_cmd(const cmd_info_t *cmd_info)
 static int
 move_cmd(const cmd_info_t *cmd_info)
 {
-	return cpmv_cmd(cmd_info, 1, curr_view);
+	return cpmv_cmd(cmd_info, 1);
 }
 
 /* Common part of copy and move commands interface implementation. */
 static int
-cpmv_cmd(const cmd_info_t *cmd_info, int move, view_t *view)
+cpmv_cmd(const cmd_info_t *cmd_info, int move)
 {
 	const CopyMoveLikeOp op = move ? CMLO_MOVE : CMLO_COPY;
 
-	flist_set_marking(view, 0);
+	flist_set_marking(curr_view, 0);
 
 	int argc = cmd_info->argc;
 	char **argv = cmd_info->argv;
@@ -4042,18 +4042,18 @@ cpmv_cmd(const cmd_info_t *cmd_info, int move, view_t *view)
 
 		if(cmd_info->bg)
 		{
-			return fops_cpmv_bg(view, NULL, -1, move, flags) != 0;
+			return fops_cpmv_bg(curr_view, NULL, -1, move, flags) != 0;
 		}
 
-		return fops_cpmv(view, NULL, -1, op, flags) != 0;
+		return fops_cpmv(curr_view, NULL, -1, op, flags) != 0;
 	}
 
 	if(cmd_info->bg)
 	{
-		return fops_cpmv_bg(view, argv, argc, move, flags) != 0;
+		return fops_cpmv_bg(curr_view, argv, argc, move, flags) != 0;
 	}
 
-	return fops_cpmv(view, argv, argc, op, flags) != 0;
+	return fops_cpmv(curr_view, argv, argc, op, flags) != 0;
 }
 
 static int
