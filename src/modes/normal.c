@@ -254,11 +254,9 @@ static void handle_mouse_event(key_info_t key_info, keys_info_t *keys_info);
 //add by sim1 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
 static int g_sel_type = 0;
 static int g_sel_stat = 0;
-static int sel_continuous(view_t *view, int *init, int *last);
 static int sel_blocks(view_t *view, int init[], int last[], int max_blocks);
 
 void update_sel_stat();
-static void update_ui(view_t *view);
 
 static void cmd_ctrl_wS(key_info_t key_info, keys_info_t *keys_info);
 static void cmd_ctrl_h(key_info_t key_info, keys_info_t *keys_info);
@@ -556,54 +554,42 @@ static keys_add_info_t selectors[] = {
 
 //Add by sim1 +++++++++++++++++++++++++++++++++++++++
 static void
-cmd_star(key_info_t key_info, keys_info_t *keys_info)
+update_rating(key_info_t key_info, int sign)
 {
-	int stars = 1;
-	if(key_info.count != NO_COUNT_GIVEN)
-	{
-		stars = key_info.count;
+	if(curr_view->list_rows == 0) {
+		return;
 	}
 
+	const int stars = sign * def_count(key_info.count);
 	check_marking(curr_view, 0, NULL);
   update_rating_info_selected(stars);
+	ui_view_schedule_redraw(curr_view);
+}
 
-	draw_dir_list(curr_view);
-	return;
+static void
+cmd_star(key_info_t key_info, keys_info_t *keys_info)
+{
+	update_rating(key_info, 1);
 }
 
 static void
 cmd_hash(key_info_t key_info, keys_info_t *keys_info)
 {
-	int stars = -1;
-	if(key_info.count != NO_COUNT_GIVEN)
-	{
-		stars = -key_info.count;
-	}
-
-	check_marking(curr_view, 0, NULL);
-  update_rating_info_selected(stars);
-
-	draw_dir_list(curr_view);
-	return;
+	update_rating(key_info, -1);
 }
 
 static void
 cmd_v(key_info_t key_info, keys_info_t *keys_info)
 {
-	if (curr_stats.number_of_windows == 1)
+	if (curr_stats.number_of_windows == 1 ||
+			(!curr_stats.preview.on && other_view->explore_mode))
 	{
 		cmd_e(key_info, keys_info);
-		return;
 	}
-
-	if (!curr_stats.preview.on && other_view->explore_mode)
+	else
 	{
-		cmd_e(key_info, keys_info);
-		return;
+		qv_toggle();
 	}
-
-	qv_toggle();
-	return;
 }
 //Add by sim1 ------------------------------------
 
@@ -915,13 +901,15 @@ cmd_ctrl_ws(key_info_t key_info, keys_info_t *keys_info)
 void
 set_millerview(int mv)
 {
-	curr_view->miller_view_g = mv;
-	other_view->miller_view_g = mv;
-
-	fview_set_millerview(curr_view, mv);
-	fview_set_millerview(other_view, mv);
-
-	return;
+	view_t *const views[] = {curr_view, other_view};
+	for(size_t i = 0; i < ARRAY_LEN(views); ++i)
+	{
+		if(views[i]->miller_view_g != mv)
+		{
+			views[i]->miller_view_g = mv;
+			fview_set_millerview(views[i], mv);
+		}
+	}
 }
 
 /* smart toggle split and only mode. */
@@ -930,12 +918,12 @@ cmd_ctrl_wS(key_info_t key_info, keys_info_t *keys_info)
 {
 	if (curr_stats.number_of_windows != 1)
 	{
-		int prev = (curr_stats.preview.on ? 1 : 0);
+		const int prev = curr_stats.preview.on;
 		if (prev) {
 			qv_toggle();
 		}
 
-		set_millerview(TRUE);
+		set_millerview(1);
 		only();
 
 		if (prev) {
@@ -947,16 +935,14 @@ cmd_ctrl_wS(key_info_t key_info, keys_info_t *keys_info)
 
 	if (cfg.prefer_vsplit)
 	{
-		set_millerview(FALSE);
+		set_millerview(0);
 		split_view(VSPLIT);
 	}
 	else
 	{
-		set_millerview(TRUE);
+		set_millerview(1);
 		split_view(HSPLIT);
 	}
-
-	return;
 }
 //add by sim1 +++++++++++++++++++++++++
 
@@ -1282,29 +1268,35 @@ cmd_gr(key_info_t key_info, keys_info_t *keys_info)
 static void
 cmd_gs(key_info_t key_info, keys_info_t *keys_info)
 {
-	if(key_info.reg == NO_REG_GIVEN)
+	const reg_t *reg = NULL;
+	if(key_info.reg != NO_REG_GIVEN)
 	{
-		flist_sel_restore(curr_view, NULL);
-		return;
-	}
-
-	regs_sync_from_shared_memory();
-	const reg_t *reg = regs_find(tolower(key_info.reg));
-	if(reg == NULL || reg->nfiles < 1)
-	{
-		ui_sb_err(reg == NULL ? "No such register" : "Register is empty");
-		curr_stats.save_msg = 1;
-		return;
+		regs_sync_from_shared_memory();
+		reg = regs_find(tolower(key_info.reg));
+		if(reg == NULL || reg->nfiles < 1)
+		{
+			ui_sb_err(reg == NULL ? "No such register" : "Register is empty");
+			curr_stats.save_msg = 1;
+			return;
+		}
 	}
 
 	flist_sel_restore(curr_view, reg);
+
+	//add by sim1: sync smart restore & boundary block cache
+	if(curr_view->selected_files > 0)
+	{
+		g_sel_type = 0;
+		g_sel_stat++;
+	}
 }
 
 //add by sim1: smart restore tag-selection or visual-selection
 static void
 cmd_gS(key_info_t key_info, keys_info_t *keys_info)
 {
-	if (g_sel_type == 0)
+	if(key_info.reg != NO_REG_GIVEN ||
+			(g_sel_type == 0 && curr_view->nsaved_selection > 0))
 	{
 		cmd_gs(key_info, keys_info);
 	}
@@ -1340,62 +1332,16 @@ cmd_gT(key_info_t key_info, keys_info_t *keys_info)
 static void
 cmd_ctrl_h(key_info_t key_info, keys_info_t *keys_info)
 {
-	if(key_info.count == NO_COUNT_GIVEN)
-	{
-		tabs_goto(-1);
-	}
-	else
-	{
-		tabs_goto(key_info.count - 1);
-	}
+	const int tab_idx = (key_info.count == NO_COUNT_GIVEN) ? -1 : (key_info.count - 1);
+	tabs_goto(tab_idx);
 }
 
 /* Undo the last tab close */
 static void
 cmd_U(key_info_t key_info, keys_info_t *keys_info)
 {
-	if(key_info.count == NO_COUNT_GIVEN)
-	{
-		key_info.count = 1;
-	}
-
-	tabs_undo(key_info.count);
-}
-
-//function algorithm from google AI
-static int
-sel_continuous(view_t *view, int *init, int *last)
-{
-	if (view->selected_files == 0) {
-		return 0;
-	}
-
-	int begin = -1;
-	for (int i = 0; i < view->list_rows; ++i)
-	{
-		if (view->dir_entry[i].selected)
-		{
-			begin = i;
-			break;
-		}
-	}
-
-	if (begin < 0)
-	{
-		return 0;
-	}
-
-	int end = begin;
-	while (end + 1 < view->list_rows && view->dir_entry[end + 1].selected)
-	{
-		end++;
-	}
-
-	if (init != NULL) *init = begin;
-	if (last != NULL) *last = end;
-
-	const int first_block_len = end - begin + 1;
-	return (first_block_len == view->selected_files) ? 1 : 2;
+	tabs_undo(def_count(key_info.count));
+	g_sel_stat++;
 }
 
 static int
@@ -1453,52 +1399,11 @@ void update_sel_stat()
 	g_sel_stat++;
 }
 
-static void
-update_ui(view_t *view)
-{
-	fpos_set_pos(view, view->list_pos);
-	redraw_view(view);
-	ui_ruler_update(view, 1);
-}
-
 /* toggle boundary only for the 1st block */
 static void
 cmd_O(key_info_t key_info, keys_info_t *keys_info)
 {
-	static const view_t *last_view = NULL;
-	static int sel_stat = 0;
-	static int pos_init = 0;
-	static int pos_last = 0;
-
-	if (curr_view->selected_files == 0)
-	{
-		cmd_zO(key_info, keys_info);
-		return;
-	}
-
-	if (curr_view->selected_files == 1)
-	{
-		ui_sb_msg("Only one file selected!");
-		curr_stats.save_msg = 1;
-		return;
-	}
-
-	if (last_view != curr_view || sel_stat == 0 || sel_stat != g_sel_stat)
-	{
-		last_view = curr_view;
-		sel_stat = g_sel_stat;
-		pos_init = 0;
-		pos_last = 0;
-
-		if (sel_continuous(curr_view, &pos_init, &pos_last) != 1)
-		{
-			ui_sb_msg("Multiple blocks selected!");
-			curr_stats.save_msg = 1;
-		}
-	}
-
-	curr_view->list_pos = (curr_view->list_pos == pos_last) ? pos_init : pos_last;
-	update_ui(curr_view);
+	cmd_zO(key_info, keys_info);
 }
 
 /* cycle thru several sel blocks' boundaries */
@@ -1525,7 +1430,13 @@ cmd_gO(key_info_t key_info, keys_info_t *keys_info)
 		return;
 	}
 
-	if (last_view != curr_view || sel_stat == 0 || sel_stat != g_sel_stat)
+	const int cache_valid = (last_view == curr_view && sel_stat != 0 &&
+			sel_stat == g_sel_stat && sels > 0 &&
+			last[sels - 1] < curr_view->list_rows &&
+			curr_view->dir_entry[init[cyc_indx]].selected &&
+			curr_view->dir_entry[last[cyc_indx]].selected);
+
+	if (!cache_valid)
 	{
 		const int cnt = sel_blocks(curr_view, init, last, (int)ARRAY_LEN(init));
 		if (cnt <= 0) {
@@ -1554,7 +1465,8 @@ cmd_gO(key_info_t key_info, keys_info_t *keys_info)
 		*curr = last[cyc_indx];
 	}
 
-	update_ui(curr_view);
+	fview_position_updated(curr_view);
+	ui_ruler_update(curr_view, 1);
 }
 //add by sim1 -----------------------------------------
 
@@ -1635,30 +1547,38 @@ cmd_M(key_info_t key_info, keys_info_t *keys_info)
 	pick_or_move(keys_info, fpos_get_middle_pos(curr_view));
 }
 
-// add by sim1  ******************************************
+//add by sim1: ************************************
 static void
 cmd_gM(key_info_t key_info, keys_info_t *keys_info)
 {
-	if(key_info.count == NO_COUNT_GIVEN || key_info.count == 1)
-	{
-		int pos_top = 0;
-		int pos_bot = curr_view->list_rows - 1;
-		pick_or_move(keys_info, (pos_top + pos_bot)/2);
+	if(curr_view->list_rows == 0) {
+		return;
 	}
-	else if(key_info.count == 2)
+
+	int init = 0;
+	int last = 0;
+
+	switch(def_count(key_info.count))
 	{
-		int pos_cur = curr_view->list_pos;
-		int pos_bot = fpos_get_bottom_pos(curr_view);
-		pick_or_move(keys_info, (pos_cur + pos_bot)/2);
+		case 1:
+			init = 0;
+			last = curr_view->list_rows - 1;
+			break;
+		case 2:
+			init = curr_view->list_pos;
+			last = fpos_get_bottom_pos(curr_view);
+			break;
+		case 3:
+			init = fpos_get_top_pos(curr_view);
+			last = curr_view->list_pos;
+			break;
+		default:
+			return;
 	}
-	else if(key_info.count == 3)
-	{
-		int pos_cur = curr_view->list_pos;
-		int pos_top = fpos_get_top_pos(curr_view);
-		pick_or_move(keys_info, (pos_cur + pos_top)/2);
-	}
+
+	pick_or_move(keys_info, init + (last - init)/2);
 }
-// add by sim1  ******************************************
+//add by sim1: ************************************
 
 /* Picks files or moves cursor depending whether key was pressed as a selector
  * or not. */
@@ -1787,18 +1707,15 @@ cmd_dollar(key_info_t key_info, keys_info_t *keys_info)
 static void
 cmd_percent(key_info_t key_info, keys_info_t *keys_info)
 {
-	int line;
-
-	//mod by sim1
-	if (key_info.count == NO_COUNT_GIVEN) {
-		key_info.count = 50;
-	}
-	else if (key_info.count > 100) {
-		key_info.count = 100;
+	if(curr_view->list_rows == 0) {
+		return;
 	}
 
-	line = (key_info.count * curr_view->list_rows)/100;
-	pick_or_move(keys_info, line - 1);
+	const int pct = (key_info.count == NO_COUNT_GIVEN)
+								? 50 : MAX(0, MIN(100, key_info.count));
+
+	const int line = (pct * curr_view->list_rows + 99)/100;
+	pick_or_move(keys_info, MAX(0, line - 1));
 }
 
 /* Go to local filter mode. */
@@ -2614,8 +2531,7 @@ cmd_zO(key_info_t key_info, keys_info_t *keys_info)
 	name_filters_remove(curr_view);
 }
 
-//-------------------------------------------------
-
+//mod by sim1 -------------------------------------
 /* Restore local and name filters. */
 static void
 cmd_zm(key_info_t key_info, keys_info_t *keys_info)
