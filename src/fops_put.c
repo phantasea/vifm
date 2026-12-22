@@ -475,10 +475,6 @@ put_files_i(view_t *view, int start)
 		return 1;
 	}
 
-	//add by sim1: for 1st file of put ops
-	flist_record_last_op_path(put_confirm.dst_dir,
-			after_last(put_confirm.reg->files[0], '/'));
-
 	while(put_confirm.index < put_confirm.reg->nfiles)
 	{
 		int put_result;
@@ -804,6 +800,12 @@ put_next(int force)
 		if(!path_exists(dst_buf, NODEREF))
 		{
 			return -1;
+		}
+
+		//add by sim1: for 1st file of put ops
+		if(put_confirm.processed == 0)
+		{
+			flist_record_last_op_path(dst_dir, dst_name);
 		}
 
 		un_group_reopen_last();
