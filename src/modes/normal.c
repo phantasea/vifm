@@ -2312,25 +2312,46 @@ cmd_q_equals(key_info_t key_info, keys_info_t *keys_info)
 static void
 cmd_t(key_info_t key_info, keys_info_t *keys_info)
 {
-	dir_entry_t *const curr = get_current_entry(curr_view);
-	/* Special purpose kind of entries can't be selected. */
-	if(!fentry_is_valid(curr))
+	//mod by sim1: support [count]t selection
+	const int cnt = def_count(key_info.count);
+	const int end = calc_pick_files_end_pos(curr_view, cnt);
+	int changed = 0;
+
+	for(int i = curr_view->list_pos; i <= end; ++i)
+	{
+		dir_entry_t *const entry = &curr_view->dir_entry[i];
+		if(!fentry_is_valid(entry)) {
+			continue;
+		}
+
+		if(entry->selected == 0)
+		{
+			entry->selected = 1;
+			++curr_view->selected_files;
+		}
+		else
+		{
+			entry->selected = 0;
+			--curr_view->selected_files;
+		}
+
+		changed = 1;
+	}
+
+	if(!changed)
 	{
 		return;
 	}
 
-	if(curr->selected == 0)
+	if(cnt == 1)
 	{
-		curr->selected = 1;
-		++curr_view->selected_files;
+		fview_cursor_redraw(curr_view);
 	}
 	else
 	{
-		curr->selected = 0;
-		--curr_view->selected_files;
+		fpos_set_pos(curr_view, end);
+		ui_view_schedule_redraw(curr_view);
 	}
-
-	fview_cursor_redraw(curr_view);
 
 	//add by sim1: smart restore tag-selection or visual-selection
 	if (g_sel_type != 0) {
