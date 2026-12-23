@@ -354,6 +354,7 @@ static int parse_bg_mark(char cmd[]);
 
 //add by sim1 +++++++++++++++++++++++++++++++++++++++
 static int abslink_cmd(const cmd_info_t *cmd_info);
+static int backup_cmd(const cmd_info_t *cmd_info);
 static int boundary_cmd(const cmd_info_t *cmd_info);
 static int chglink_cmd(const cmd_info_t *cmd_info);
 static int chgperm_cmd(const cmd_info_t *cmd_info);
@@ -1042,7 +1043,11 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "create absolute symlinks",
 	  .flags = 0,
 	  .handler = &abslink_cmd,     .min_args = 0,   .max_args = 0, },
-	{ .name = "boundary",          .abbr = "b",     .id = -1,
+	{ .name = "backup",            .abbr = "b",     .id = -1,
+	  .descr = "file backup",
+	  .flags = HAS_EMARK | HAS_QMARK_NO_ARGS | HAS_RAW_ARGS | HAS_RANGE | HAS_SELECTION_SCOPE,
+	  .handler = &backup_cmd,      .min_args = 0,   .max_args = NOT_DEF, },
+	{ .name = "boundary",          .abbr = "bo",     .id = -1,
 	  .descr = "jump to the dir/file boundary",
 	  .flags = HAS_EMARK,
 	  .handler = &boundary_cmd,    .min_args = 0,   .max_args = 0, },
@@ -1093,7 +1098,7 @@ const cmd_add_t cmds_list[] = {
 	  .handler = &tabundo_cmd,     .min_args = 0,   .max_args = 1, },
 	{ .name = "zipfold",           .abbr = "z",     .id = -1,
 	  .descr = "filter the selected/unselected files",
-	  .flags = HAS_RANGE | HAS_SELECTION_SCOPE | HAS_EMARK,
+	  .flags = HAS_EMARK | HAS_RANGE | HAS_SELECTION_SCOPE,
 	  .handler = &zipfold_cmd,     .min_args = 0,   .max_args = 0, },
 	//add by sim1 ---------------------------------------------------
 
@@ -6584,6 +6589,48 @@ putlink_cmd(const cmd_info_t *cmd_info)
 	ui_views_reload_filelists();
 
 	return curr_stats.save_msg;
+}
+
+static int
+backup_cmd(const cmd_info_t *cmd_info)
+{
+	if(cmd_info->qmark)
+	{
+		cmds_preserve_selection();
+		ui_sb_msgf("backupprg=%s", cfg.backup_prg);
+		return 1;
+	}
+
+	if(curr_view->selected_files == 0 &&
+			!fentry_is_valid(get_current_entry(curr_view)))
+	{
+		ui_sb_err("No valid file selected");
+		return 1;
+	}
+
+	if(is_null_or_empty(cfg.backup_prg))
+	{
+		ui_sb_err("'backupprg' option is empty");
+		return 1;
+	}
+
+	MacroFlags flags = MF_NONE;
+	char *const cmd = ma_expand(cfg.backup_prg, cmd_info->args, &flags, MER_SHELL_OP);
+
+	int save_msg = 0;
+	char *const title = format_str(":backup %s", cmd_info->raw_args);
+	const int handled = rn_ext(curr_view, cmd, title, flags, cmd_info->emark, 0, &save_msg);
+	free(title);
+
+	if(handled == 0)
+	{
+		const ShellPause pause = cmd_info->emark ? PAUSE_ALWAYS : PAUSE_ON_ERROR;
+		(void)rn_shell(cmd, pause, 0, SHELL_BY_APP);
+		ui_views_reload_filelists();
+	}
+
+	free(cmd);
+	return save_msg;
 }
 
 static int
