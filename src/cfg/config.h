@@ -404,19 +404,20 @@ typedef struct config_t
 	int case_ignore;   /* Flag here means case should be either always ignored or
 	                      always respected. */
 	//add by sim1 ************************************************
-	int prefer_vsplit;       /* whether prefer vsplit */
+	int cd_after_mkdir;      /* cd after mkdir */
 	int max_undo_tabs;       /* max number for undo tabs */
+	int prefer_vsplit;       /* whether prefer vsplit */
 	int redo_last_cmd_cfm;   /* if confirm before redo last cmd */
+	int show_systime;        /* if show systime on status bar */
+	int systime_offset;      /* how often systime is updated*/
 	char *top_mid_filler;    /* top middle border filler */
 	char *bot_mid_filler;    /* cmdline/statusbar middle filler */
+	char *backup_prg;        /* file backup program */
 	char *clipboard_prg;     /* how to obtain the clipboard */
-	int cd_after_mkdir;      /* cd after mkdir */
 	char *pane_one_tag;      /* tag for pane#1 on title bar */
 	char *pane_two_tag;      /* tag for pane#2 on title bar */
 	char *sbar_one_tag;      /* tag for pane#1 on status bar */
 	char *sbar_two_tag;      /* tag for pane#2 on status bar */
-	int show_systime;        /* if show systime on status bar */
-	int systime_offset;      /* how often systime is updated*/
 	char *systime_prefix;    /* prefix for showing systime */
 	char *systime_suffix;    /* suffix for showing systime */
 	//add by sim1 ************************************************

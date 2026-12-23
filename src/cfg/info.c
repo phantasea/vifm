@@ -2407,7 +2407,8 @@ store_global_options(JSON_Object *root)
 	append_dstr(options, format_str("topmidfiller=%s", cfg.top_mid_filler));
 	append_dstr(options, format_str("botmidfiller=%s", cfg.bot_mid_filler));
 	append_dstr(options, format_str("%sredolastcmdcfm", cfg.redo_last_cmd_cfm ? "" : "no"));
-	append_dstr(options, format_str("clipboardprg=%s", cfg.clipboard_prg));
+	append_dstr(options, format_str("backupprg=%s", escape_spaces(cfg.backup_prg)));
+	append_dstr(options, format_str("clipboardprg=%s", escape_spaces(cfg.clipboard_prg)));
 	append_dstr(options, format_str("%scdaftermkdir", cfg.cd_after_mkdir ? "" : "no"));
 	append_dstr(options, format_str("paneonetag=%s", cfg.pane_one_tag));
 	append_dstr(options, format_str("panetwotag=%s", cfg.pane_two_tag));

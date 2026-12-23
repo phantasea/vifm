@@ -6351,21 +6351,21 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		return CMDS_ERR_CUSTOM;
 	}
 
-	const char *orig_pat = cmd_info->argv[0];
-	if (orig_pat[0] == '\0')
+	const char *raw_pat = cmd_info->argv[0];
+	if (raw_pat[0] == '\0')
 	{
-		orig_pat = hists_search_last();
-		if (is_null_or_empty(orig_pat))
+		raw_pat = hists_search_last();
+		if (is_null_or_empty(raw_pat))
 		{
 			ui_sb_err("No history search pattern!");
 			return CMDS_ERR_CUSTOM;
 		}
 	}
 
-	char *esc_pat = escape_chars(orig_pat, "/");
-	char *sel_pat = format_str("/%s/", esc_pat != NULL ? esc_pat : orig_pat);
+	char *esc_pat = escape_chars(raw_pat, "/");
+	char *std_pat = format_str("/%s/", esc_pat != NULL ? esc_pat : raw_pat);
 	free(esc_pat);
-	if (sel_pat == NULL) {
+	if (std_pat == NULL) {
 		return CMDS_ERR_NO_MEM;
 	}
 
@@ -6377,8 +6377,8 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 		end = cmd_info->end;
 	}
 
-	const int error = flist_sel_for_gcmd(curr_view, sel_pat, !select, !invert, begin, end);
-	free(sel_pat);
+	const int error = flist_sel_for_gcmd(curr_view, std_pat, !select, !invert, begin, end);
+	free(std_pat);
 	if (error) {
 		return error;
 	}

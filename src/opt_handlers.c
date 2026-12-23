@@ -270,6 +270,7 @@ static void maxundotabs_handler(OPT_OP op, optval_t val);
 static void topmidfiller_handler(OPT_OP op, optval_t val);
 static void botmidfiller_handler(OPT_OP op, optval_t val);
 static void redolastcmdcfm_handler(OPT_OP op, optval_t val);
+static void backupprg_handler(OPT_OP op, optval_t val);
 static void clipboardprg_handler(OPT_OP op, optval_t val);
 static void vimabs_handler(OPT_OP op, optval_t val);
 static void cdaftermkdir_handler(OPT_OP op, optval_t val);
@@ -833,6 +834,10 @@ options[] = {
 	{ "redolastcmdcfm", "rlcc", "confirm before redo last cmd",
 	  OPT_BOOL, 0, NULL, &redolastcmdcfm_handler, NULL,
 	  { .ref.bool_val = &cfg.redo_last_cmd_cfm },
+	},
+	{ "backupprg", "", "file backup program",
+	  OPT_STR, 0, NULL, &backupprg_handler, NULL,
+	  { .ref.str_val = &cfg.backup_prg },
 	},
 	{ "clipboardprg", "", "clipboard program",
 	  OPT_STR, 0, NULL, &clipboardprg_handler, NULL,
@@ -4568,6 +4573,12 @@ redolastcmdcfm_handler(OPT_OP op, optval_t val)
 }
 
 static void
+backupprg_handler(OPT_OP op, optval_t val)
+{
+	(void)replace_string(&cfg.backup_prg, val.str_val);
+}
+
+static void
 clipboardprg_handler(OPT_OP op, optval_t val)
 {
 	(void)replace_string(&cfg.clipboard_prg, val.str_val);
@@ -4633,14 +4644,14 @@ systimeoffset_handler(OPT_OP op, optval_t val)
 static void
 systimeprefix_handler(OPT_OP op, optval_t val)
 {
-	replace_string(&cfg.systime_prefix, val.str_val);
+	(void)replace_string(&cfg.systime_prefix, val.str_val);
 	stats_redraw_later();
 }
 
 static void
 systimesuffix_handler(OPT_OP op, optval_t val)
 {
-	replace_string(&cfg.systime_suffix, val.str_val);
+	(void)replace_string(&cfg.systime_suffix, val.str_val);
 	stats_redraw_later();
 }
 //add by sim1 *******************************************************************************
