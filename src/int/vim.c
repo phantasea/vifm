@@ -243,7 +243,8 @@ run_vim(const char cmd[], int bg, int use_term_multiplexer)
 				SHELL_BY_APP, NULL);
 	}
 
-	return rn_shell(cmd, PAUSE_ON_ERROR, use_term_multiplexer, SHELL_BY_APP);
+	//mod by sim1: PAUSE_ON_ERROR -> PAUSE_NEVER
+	return rn_shell(cmd, PAUSE_NEVER, use_term_multiplexer, SHELL_BY_APP);
 }
 
 int

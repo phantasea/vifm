@@ -840,7 +840,7 @@ int
 rn_shell(const char command[], ShellPause pause, int use_term_multiplexer,
 		ShellRequester by)
 {
-	pause = PAUSE_NEVER;  //add by sim1
+	//pause = PAUSE_NEVER;  //add by sim1
 
 	char *cmd = run_shell_prepare(command, pause, use_term_multiplexer, by);
 	int status = vifm_system(cmd, by);
