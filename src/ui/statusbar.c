@@ -283,7 +283,9 @@ status_bar_message(const char msg[], int error, int is_history)
 	{
 		if(cfg.trunc_normal_sb_msgs && !err && !is_history && msg_lines == 1)
 		{
-			truncate_with_ellipsis(msg, max_width - FIELDS_WIDTH(), truncated_msg);
+			//mod by sim1: crash on wide (CJK) file names
+			const size_t sb_width = (max_width > FIELDS_WIDTH()) ? (size_t)(max_width - FIELDS_WIDTH()) : 0U;
+			truncate_with_ellipsis(msg, sb_width, truncated_msg);
 			output_msg = truncated_msg;
 			output_lines = 1;
 		}
@@ -347,19 +349,34 @@ status_bar_message(const char msg[], int error, int is_history)
 
 /* Truncates the msg to the width by placing ellipsis in the middle and writes
  * result into the buffer. */
-static void
+static void  //mod by sim1: crash on wide (CJK) file names
 truncate_with_ellipsis(const char msg[], size_t width, char buffer[])
 {
 	const size_t screen_width = utf8_strsw(msg);
 	const size_t ell_width = utf8_strsw(curr_stats.ellipsis);
+
+	//add by sim1
+	if(width <= ell_width)
+	{
+		copy_str(buffer, width + 1, curr_stats.ellipsis);
+		return;
+	}
+
 	const size_t screen_left_width = (width - ell_width)/2;
 	const size_t screen_right_width = (width - ell_width) - screen_left_width;
 	const size_t left = utf8_nstrsnlen(msg, screen_left_width);
-	const size_t right = utf8_nstrsnlen(msg, screen_width - screen_right_width);
+
+	//mod by sim1
+	size_t right = utf8_nstrsnlen(msg, screen_width - screen_right_width);
+	while(msg[right] != '\0' && utf8_strsw(msg + right) > screen_right_width)
+	{
+		right += utf8_chrw(msg + right);
+	}
+
 	strncpy(buffer, msg, left);
 	strcpy(buffer + left, curr_stats.ellipsis);
 	strcat(buffer + left, msg + right);
-	assert(utf8_strsw(buffer) == width);  //del by sim1: exit for chinese chars
+	assert(utf8_strsw(buffer) <= width);  //mod by sim1
 }
 
 int
