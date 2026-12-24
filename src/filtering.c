@@ -56,6 +56,7 @@ static void reset_matchers(matchers_t **matchers);
 static int replace_matchers(matchers_t **matchers, const char expr[]);
 static int passes_matchers(const matchers_t *matchers, const char path[]);
 static void append_slash(const char name[], char buf[], size_t buf_size);
+static void reset_custom_local_filter_flags(view_t *view);
 
 void
 filters_view_reset(view_t *view)
@@ -70,6 +71,7 @@ filters_view_reset(view_t *view)
 
 	(void)replace_string(&view->local_filter.prev, "");
 	reset_matchers(&view->local_filter.matchers);
+	reset_custom_local_filter_flags(view);  //add by sim1
 	view->local_filter.in_progress = 0;
 	view->local_filter.saved = NULL;
 	view->local_filter.poshist = NULL;
@@ -505,10 +507,21 @@ filters_file_is_visible(const view_t *view, const char dir[], const char name[],
 	     : view->invert;
 }
 
+static void  //add by sim1
+reset_custom_local_filter_flags(view_t *view)
+{
+	filter_t *filter = &view->local_filter.filter;
+	filter->filter_directorys   = 0;
+	filter->filter_nondirectory = 0;
+	filter->filter_nonsymlinks  = 0;
+	filter->filter_nonratings   = 0;
+}
+
 void
 filters_dir_updated(view_t *view)
 {
 	reset_matchers(&view->local_filter.matchers);
+	reset_custom_local_filter_flags(view);  //add by sim1
 }
 
 void
@@ -1026,14 +1039,7 @@ local_filter_remove(view_t *view)
 {
 	(void)replace_string(&view->local_filter.prev, local_filter_get(view));
 	reset_matchers(&view->local_filter.matchers);
-
-	//add by sim1
-	filter_t *filter = &view->local_filter.filter;
-	filter->filter_directorys   = 0;
-	filter->filter_nondirectory = 0;
-	filter->filter_nonsymlinks  = 0;
-	filter->filter_nonratings   = 0;
-
+	reset_custom_local_filter_flags(view);  //add by sim1
 	ui_view_schedule_reload(view);
 }
 

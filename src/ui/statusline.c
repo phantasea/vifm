@@ -495,7 +495,7 @@ parse_view_macros(view_t *view, const char **format, const char macros[],
 				break;
 			case 'F':
 				{
-					filter_t filter = curr_view->local_filter.filter;
+					filter_t filter = view->local_filter.filter;
 					if (filter.filter_directorys == TRUE) {
 						copy_str(buf, sizeof(buf), "F");
 					} else if (filter.filter_nondirectory == TRUE) {
