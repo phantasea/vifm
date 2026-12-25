@@ -2420,21 +2420,32 @@ extern var_t execute_cmd(var_t cmd_arg, int interactive, int preserve_stdin);
 static void
 cmd_ctrl_xs(key_info_t key_info, keys_info_t *keys_info)
 {
-	if (cfg.clipboard_prg[0] == '\0')
+	if(cfg.clipboard_prg[0] == '\0')
 	{
-		show_error_msg("Paste from clipboard", "'clipboardprg' option must NOT be empty");
+		show_error_msg("Paste from clipboard", "'clipboardprg' option is empty!");
 		return;
 	}
 
-	var_t cmd_arg;
-	cmd_arg.type = VTYPE_STRING;
-	cmd_arg.value.string = strdup(cfg.clipboard_prg);
+	var_t cmd_arg = {
+		.type = VTYPE_STRING,
+		.value.string = strdup(cfg.clipboard_prg),
+	};
+
+	if(cmd_arg.value.string == NULL)
+	{
+		return;
+	}
 
 	var_t output_var = execute_cmd(cmd_arg, 0, 0);
 	char *output_str = var_to_str(output_var);
-	paste_str(output_str, 0);
+	if(output_str != NULL)
+	{
+		chomp(output_str);
+		paste_str(output_str, /*allow_escaping=*/1);
+		free(output_str);
+	}
 
-	free(output_str);
+	var_free(output_var);
 	var_free(cmd_arg);
 }
 //add by sim1 ++++++++++++++++++++++++++++++++++++++++++
@@ -3011,9 +3022,6 @@ cmd_right(key_info_t key_info, keys_info_t *keys_info)
 	}
 }
 
-//add by sim1
-static int nav_home = 1;
-
 /* Moves command-line cursor to the beginning of command-line or moves
  * view cursor to the first file in navigation. */
 static void
@@ -3021,14 +3029,9 @@ cmd_home(key_info_t key_info, keys_info_t *keys_info)
 {
 	if(input_stat.navigating)
 	{
-		//mod by sim1
-		if (nav_home) {
-			fpos_set_pos(curr_view, 0);
-			nav_home = 0;
-		} else {
-			fpos_set_pos(curr_view, curr_view->list_rows - 1);
-			nav_home = 1;
-		}
+		//mod by sim1: toggle between HOME and END
+		const int target = (curr_view->list_pos == 0) ? (curr_view->list_rows - 1) : 0;
+		fpos_set_pos(curr_view, target);
 	}
 	else
 	{
@@ -3586,7 +3589,6 @@ handle_mouse_event(key_info_t key_info, keys_info_t *keys_info)
 }
 
 //add by sim1: +++++++++++++++++++
-//only for ASCII chars moving
 void move_cursor_backward(int len)
 {
 	if (input_stat.index <= 0 || len <= 0)
@@ -3594,9 +3596,18 @@ void move_cursor_backward(int len)
 		return;
 	}
 
-	const int step = MIN(len, input_stat.index);
-	input_stat.index -= step;
-	input_stat.curs_pos = MAX(1, input_stat.curs_pos - step);
+	switch_to_editing();
+
+	while(len-- > 0 && input_stat.index > 0)
+	{
+		input_stat.index--;
+		input_stat.curs_pos -= esc_wcwidth(input_stat.line[input_stat.index]);
+	}
+
+	if(input_stat.curs_pos < input_stat.prompt_wid)
+	{
+		input_stat.curs_pos = input_stat.prompt_wid;
+	}
 
 	update_cursor();
 }
@@ -3604,10 +3615,12 @@ void move_cursor_backward(int len)
 //only for ASCII chars reposition
 void set_cursor_pos(int pos)
 {
-	const int fixed_pos = MIN(MAX(1, pos), input_stat.len + 1);
+	switch_to_editing();
 
-	input_stat.index = fixed_pos - 1;
-	input_stat.curs_pos = fixed_pos;
+	const int clamped_idx = MIN(MAX(0, pos - 1), input_stat.len);
+
+	input_stat.index = clamped_idx;
+	input_stat.curs_pos = input_stat.prompt_wid + esc_wcswidth(input_stat.line, clamped_idx);
 
 	update_cursor();
 }
