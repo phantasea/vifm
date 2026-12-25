@@ -1169,16 +1169,10 @@ cmd_dot(key_info_t key_info, keys_info_t *keys_info)
 	}
 
 	update_marks(view);
-	cmds_vars_set_count(key_info.count);
 
 	if (cfg.redo_last_cmd_cfm)
 	{
 		modcline_enter(CLS_COMMAND, curr_stats.last_cmdline_command);
-	}
-	else
-	{
-		modvis_leave(0, !cfg.keep_sel, 0);
-		curr_stats.save_msg = cmds_dispatch(curr_stats.last_cmdline_command, curr_view, CIT_COMMAND);
 	}
 }
 

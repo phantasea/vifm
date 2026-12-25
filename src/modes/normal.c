@@ -1466,7 +1466,6 @@ cmd_gO(key_info_t key_info, keys_info_t *keys_info)
 	}
 
 	fview_position_updated(curr_view);
-	ui_ruler_update(curr_view, 1);
 }
 //add by sim1 -----------------------------------------
 
@@ -1741,8 +1740,13 @@ cmd_comma(key_info_t key_info, keys_info_t *keys_info)
 static void
 cmd_dot(key_info_t key_info, keys_info_t *keys_info)
 {
+	if(is_null_or_empty(curr_stats.last_cmdline_command))
+	{
+		return;
+	}
+
 	//add by sim1: whether confirm before redo last change
-	if (cfg.redo_last_cmd_cfm)
+	if(cfg.redo_last_cmd_cfm)
 	{
 		modcline_enter(CLS_COMMAND, curr_stats.last_cmdline_command);
 		return;
