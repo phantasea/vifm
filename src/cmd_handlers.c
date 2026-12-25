@@ -6389,10 +6389,9 @@ global_handler(const cmd_info_t *cmd_info, int invert)
 	}
 
 	const int sels = curr_view->selected_files;
-	if (sels <= 0 || sels >= curr_view->list_rows)
+	if (sels <= 0)
 	{
-		ui_sb_msgf("%s matched for cmd: %s",
-				sels <= 0 ? "None" : "All", curr_stats.last_cmdline_command);
+		ui_sb_msgf("None matched for cmd: %s", curr_stats.last_cmdline_command);
 		return 1;
 	}
 
