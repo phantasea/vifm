@@ -442,6 +442,11 @@ modview_explore(const char cmd[], MacroFlags flags)
 	if (load_view_data(vi, "Command output viewing", "", NOSILENT))
 	{
 		reset_view_info(vi);
+		if(curr_view->explore_mode)
+		{
+			curr_view->explore_mode = 0;
+			redraw_current_view();
+		}
 		return;
 	}
 
@@ -563,14 +568,6 @@ modview_leave(void)
 	{
 		view->explore_mode = 0;
 		redraw_current_view();
-
-		/************
-		//add by sim1
-		if (curr_stats.number_of_windows != 1 && !other_view->explore_mode)
-		{
-			redraw_view(other_view);
-		}
-		************/
 	}
 	else
 	{
@@ -1667,6 +1664,12 @@ update_with_half_win(key_info_t *key_info)
 static void
 cmd_v(key_info_t key_info, keys_info_t *keys_info)
 {
+	if(is_null_or_empty(vi->filename))
+	{
+		display_error("No file associated with this view!");
+		return;
+	}
+
 	char path[PATH_MAX + 1];
 	get_current_full_path(curr_view, sizeof(path), path);
 	(void)vim_view_file(path, 1 + vi->line + ui_qv_height(vi->view)/2, -1, 1, 0);  //mod by sim1
