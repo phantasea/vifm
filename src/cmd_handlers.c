@@ -590,7 +590,7 @@ const cmd_add_t cmds_list[] = {
 	  .descr = "exit the application",
 	  .flags = HAS_EMARK | HAS_COMMENT,
 	  .handler = &quit_cmd,        .min_args = 0,   .max_args = 0, },
-	{ .name = "file",              .abbr = "f",     .id = COM_FILE,
+	{ .name = "file",              .abbr = NULL,     .id = COM_FILE,
 	  .descr = "display/apply file associations",
 	  .flags = HAS_BG_FLAG | HAS_COMMENT,
 	  .handler = &file_cmd,        .min_args = 0,   .max_args = NOT_DEF, },
