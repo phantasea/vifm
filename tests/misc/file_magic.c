@@ -7,6 +7,7 @@
 
 #include <test-utils.h>
 
+#include "../../src/cfg/config.h"
 #include "../../src/compat/fs_limits.h"
 #include "../../src/compat/os.h"
 #include "../../src/int/file_magic.h"
@@ -80,14 +81,20 @@ TEST(relatively_large_file_name_does_not_crash,
 	assert_success(rmdir(SANDBOX_PATH "/A"));
 }
 
-TEST(empty_magic_handlers_on_no_mime_type_detection, IF(no_mime_type_detection))
+TEST(empty_magic_handlers_on_no_mime_type_detection)
 {
+	/* This clears the list of mime-type sources, emulating a mime-type detection
+	 * failure. */
+	conf_teardown();
+	cfg.desktop_files = 1;
+
 	copy_file(TEST_DATA_PATH "/read/very-long-line", SANDBOX_PATH "/file");
 
 	assert_null(get_mimetype(SANDBOX_PATH "/file", /*resolve_symlinks=*/1));
 	assoc_records_t handlers = get_magic_handlers(SANDBOX_PATH "/file");
 	assert_int_equal(0, handlers.count);
 
+	cfg.desktop_files = 0;
 	remove_file(SANDBOX_PATH "/file");
 }
 

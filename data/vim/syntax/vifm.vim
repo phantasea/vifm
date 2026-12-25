@@ -1,6 +1,6 @@
 " vifm syntax file
 " Maintainer:  xaizek <xaizek@posteo.net>
-" Last Change: December 12, 2026
+" Last Change: December 21, 2026
 " Inspired By: Vim syntax file by Dr. Charles E. Campbell, Jr.
 
 if exists('b:current_syntax')
@@ -176,7 +176,7 @@ syntax match vifmHiGroups contained
 
 " Options
 syntax keyword vifmOption contained aproposprg autocd autochpos caseoptions
-		\ cdpath cd chaselinks classify columns co confirm cf cpoptions cpo
+		\ cdpath cd chaselinks classify columns co confirm cf cpoptions cpo desktopfiles
 		\ cvoptions deleteprg dotdirs dotfiles dirsize extprompt fastrun fillchars
 		\ fcs findprg followlinks fusehome gdefault grepprg histcursor history hi
 		\ hloptions hlsearch hls iec ignorecase ic iooptions incsearch is keepsel
@@ -207,12 +207,12 @@ syntax keyword vifmOption contained noautocd noautochpos nocf nochaselinks
 
 " Inverted boolean options
 syntax keyword vifmOption contained invautocd invautochpos invcf invchaselinks
-		\ invdotfiles invfastrun invfollowlinks invhlsearch invhls inviec
-		\ invignorecase invic invincsearch invis invkeepsel invlaststatus invls
-		\ invlsview invmillerview invnumber invnu invquickview invrelativenumber
-		\ invrnu invscrollbind invscb invrunexec invsmartcase invscs invsortnumbers
-		\ invsyscalls invtitle invtrash invvimhelp invwildmenu invwmnu invwrap
-		\ invwrapscan invws
+		\ invdesktopfiles invdotfiles invfastrun invfollowlinks invhlsearch
+		\ invhls inviec invignorecase invic invincsearch invis invkeepsel
+		\ invlaststatus invls invlsview invmillerview invnumber invnu invquickview
+		\ invrelativenumber invrnu invscrollbind invscb invrunexec invsmartcase
+		\ invscs invsortnumbers invsyscalls invtitle invtrash invvimhelp
+		\ invwildmenu invwmnu invwrap invwrapscan invws invdesktopfiles
 
 " Expressions
 syntax region vifmStatement start='^\(\s\|:\)*\("""\)\@!'
