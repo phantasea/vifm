@@ -1163,47 +1163,39 @@ cmd_ZZ(key_info_t key_info, keys_info_t *keys_info)
 static void
 cmd_dot(key_info_t key_info, keys_info_t *keys_info)
 {
+	if(is_null_or_empty(curr_stats.last_cmdline_command))
+	{
+		return;
+	}
+
 	update_marks(view);
 	cmds_vars_set_count(key_info.count);
 
-	if (cfg.redo_last_cmd_cfm) {
+	if (cfg.redo_last_cmd_cfm)
+	{
 		modcline_enter(CLS_COMMAND, curr_stats.last_cmdline_command);
-	} else {
+	}
+	else
+	{
+		modvis_leave(0, !cfg.keep_sel, 0);
 		curr_stats.save_msg = cmds_dispatch(curr_stats.last_cmdline_command, curr_view, CIT_COMMAND);
-		reject_and_leave();
 	}
 }
 
 static void
 cmd_star(key_info_t key_info, keys_info_t *keys_info)
 {
-	int stars = 1;
-	if(key_info.count != NO_COUNT_GIVEN)
-	{
-		stars = key_info.count;
-	}
-
 	check_marking(curr_view, 0, NULL);
-  update_rating_info_selected(stars);
-
+	update_rating_info_selected(def_count(key_info.count));
 	draw_dir_list(curr_view);
-	return;
 }
 
 static void
 cmd_hash(key_info_t key_info, keys_info_t *keys_info)
 {
-	int stars = -1;
-	if(key_info.count != NO_COUNT_GIVEN)
-	{
-		stars = -key_info.count;
-	}
-
 	check_marking(curr_view, 0, NULL);
-  update_rating_info_selected(stars);
-
+	update_rating_info_selected(-def_count(key_info.count));
 	draw_dir_list(curr_view);
-	return;
 }
 //add by sim1 ---------------------------------------
 
