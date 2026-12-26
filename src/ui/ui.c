@@ -911,7 +911,11 @@ adjust_splitter(int screen_w, int screen_h)
 
 	if(prev_w != screen_w || prev_h != screen_h)
 	{
-		stats_set_splitter_ratio(curr_stats.splitter_ratio);
+		//mod by sim1: fix no change for 1st <c-w>< on the right pane
+		if(prev_w != -1 && prev_h != -1)
+		{
+			stats_set_splitter_ratio(curr_stats.splitter_ratio);
+		}
 		prev_w = screen_w;
 		prev_h = screen_h;
 	}

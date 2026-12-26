@@ -4949,22 +4949,6 @@ substitute_cmd(const cmd_info_t *cmd_info)
 		return CMDS_ERR_CUSTOM;
 	}
 
-	//mod by sim1: treat :s as :%s when no range given and no files selected
-	/*************** achieve by adding getpercent() builtin function
-	if(cmd_info->begin == NOT_DEF && curr_view->selected_files == 0)
-	{
-		curr_view->pending_marking = 0;
-		for(int i = 0; i < curr_view->list_rows; ++i)
-		{
-			curr_view->dir_entry[i].marked = !is_builtin_dir(curr_view->dir_entry[i].name);
-		}
-	}
-	else
-	{
-		flist_set_marking(curr_view, 0);
-	}
-	*********************************/
-
 	flist_set_marking(curr_view, 0);
 	return fops_subst(curr_view, last_pattern, last_sub, ic, glob) != 0;
 }

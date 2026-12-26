@@ -34,7 +34,7 @@ syntax keyword vifmCommandCN contained
 		\ select switch ratings bo[undary] copyin copyout movein moveout systcopy systmove
 		\ abslink symlink putlink chglink chgperm explore cnewer colder filelist
 		\ smartdiff smarttabmove smartsortbytime smartsortbysize smartHI smartLO
-		\ toggletab togglewide togglezcmd cyclesort cyclenumber cyclesplit
+		\ toggletab togglewide togglezcmd cyclesort cyclenumber cyclesplit backup
 		\ fileinfo stardict yankrootname yankbasename yankfullname yankpathname
 		\ vswinmoveleft vswinmoverite naviview extract archive imgall imgrall
 		\ ffvids ffwebs ffpics fferos ffauds fffave ffedit ffgoto ffdirs
